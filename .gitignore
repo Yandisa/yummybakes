@@ -1,0 +1,6 @@
+# Private data and generated files: never commit these
+db.sqlite3
+*.sqlite3
+/media/
+/staticfiles/
+.env

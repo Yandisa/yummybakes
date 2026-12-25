@@ -395,6 +395,22 @@ button.yb-cat__img { cursor: zoom-in; }
   .yb-install { left: 12px; bottom: 12px; }
 }
 
+/* Phone and tablet footer: links side by side and contacts as a row of icons, to keep it short */
+@media (max-width:900px) {
+  .yb-footer__inner { grid-template-columns: 1fr; gap: 1.5rem; padding: 2rem 1.5rem 1.5rem; text-align: center; }
+  .yb-footer__logo-wrap { justify-content: center; margin-bottom: 0.75rem; }
+  .yb-footer__logo { width: 96px; padding: 8px; }
+  .yb-footer__tagline { max-width: none; font-size: 0.875rem; line-height: 1.5; }
+  .yb-footer__heading { display: none; }
+  .yb-footer__links { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 1.4rem; }
+  .yb-footer__links a, .yb-footer__links button { padding: 8px 0; }
+  .yb-footer__socials { flex-direction: row; justify-content: center; gap: 12px; }
+  .yb-footer__social span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .yb-footer__social { position: relative; }
+  .yb-footer__social-icon { width: 44px; height: 44px; font-size: 1.1rem; border-color: rgba(255,255,255,0.2); }
+  .yb-footer__bottom { gap: 2px; padding: 1rem 1.5rem 1.25rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
