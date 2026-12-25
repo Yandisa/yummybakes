@@ -17,17 +17,17 @@ class HomePageTests(TestCase):
     def test_empty_site_still_loads(self):
         self.assertEqual(self.client.get('/').status_code, 200)
 
-    def test_categories_are_ordered_and_priced(self):
+    def test_categories_are_ordered_and_show_no_prices(self):
         for category in ('kids', 'custom', 'birthday', 'wedding', 'cupcakes'):
             add_photo(category, category)
         MenuItem.objects.bulk_create([
-            MenuItem(name='Big', description='', price=900, category='birthday'),
-            MenuItem(name='Small', description='', price=700, category='birthday'),
+            MenuItem(name='Big', description='', price=8431, category='birthday'),
+            MenuItem(name='Small', description='', price=7431, category='birthday'),
         ])
         response = self.client.get('/')
         self.assertEqual([c['key'] for c in response.context['category_cards']], ['wedding', 'birthday', 'kids', 'custom'])
-        self.assertContains(response, 'From R700<')
-        self.assertContains(response, 'Ask for a quote')
+        for page in ('/', '/menu/', '/menu/birthday/'):
+            self.assertNotRegex(self.client.get(page).content.decode(), r'From R|8431|7431')
 
     def test_unknown_page_is_a_404(self):
         self.assertContains(self.client.get('/nope/'), 'Page Not Found', status_code=404)

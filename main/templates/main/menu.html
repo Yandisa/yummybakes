@@ -20,9 +20,6 @@
         <div>
           <span class="yb-menu-card__count">{{ cat.item_count }} {% if cat.item_count == 1 %}design{% else %}designs{% endif %}</span>
           <span class="yb-menu-card__label">{{ cat.label }}</span>
-          {% if cat.from_price %}
-          <span class="yb-menu-card__price">From R{{ cat.from_price }}</span>
-          {% endif %}
         </div>
       </div>
     </a>
@@ -54,14 +51,6 @@
   text-transform: uppercase;
   color: rgba(255,255,255,0.65);
   margin-bottom: 4px;
-}
-.yb-menu-card__price {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: rgba(255,255,255,0.9);
-  margin-top: 6px;
-  letter-spacing: 0.04em;
 }
 </style>
 

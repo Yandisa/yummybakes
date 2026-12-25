@@ -13,11 +13,10 @@ from django.core.files.base import ContentFile
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
-from django.db.models import Min
 from django.core.mail import EmailMessage, EmailMultiAlternatives, send_mail
 from django.template.loader import render_to_string
 
-from .models import Testimonial, GalleryImage, MenuItem, Order, SeasonalOffer
+from .models import Testimonial, GalleryImage, Order, SeasonalOffer
 from .forms import TestimonialForm, OrderForm, ContactForm
 from .spam_protection import is_rate_limited
 
@@ -29,7 +28,7 @@ HOME_CATEGORIES = ['wedding', 'birthday', 'kids', 'custom', 'cupcakes', 'party_p
 
 
 def get_category_cards():
-    """One card per category that has a photo, using its newest photo and lowest price"""
+    """One card per category that has a photo, using its newest photo"""
     cards = OrderedDict()
     for img in GalleryImage.objects.order_by('category', '-uploaded_at'):
         if img.category in cards:
@@ -40,7 +39,6 @@ def get_category_cards():
             'label': img.get_category_display(),
             'image_url': img.image.url,
             'item_count': 1,
-            'from_price': MenuItem.objects.filter(category=img.category).aggregate(p=Min('price'))['p'],
         }
     return list(cards.values())
 

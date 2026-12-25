@@ -1,5 +1,5 @@
 {% load static %}/* Yummy Bakes service worker. Bump VERSION to clear every visitor's saved copy. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'yb-shell-' + VERSION;
 const PAGES = 'yb-pages-' + VERSION;
 const PHOTOS = 'yb-photos-' + VERSION;
@@ -42,7 +42,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Pages: always try the internet first, so prices and photos stay current.
+  // Pages: always try the internet first, so photos and details stay current.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {

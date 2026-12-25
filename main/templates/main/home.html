@@ -49,7 +49,6 @@
       <a href="{% url 'menu_category' cat.key %}" class="yb-cat reveal">
         <span class="yb-cat__img"><img src="{{ cat.image_url }}" alt="" loading="lazy" decoding="async"></span>
         <span class="yb-cat__name">{{ cat.label }}</span>
-        <span class="yb-cat__price">{% if cat.from_price %}From R{{ cat.from_price|floatformat:"-2" }}{% else %}Ask for a quote{% endif %}</span>
         <span class="yb-cat__link">See designs</span>
       </a>
       {% endfor %}
