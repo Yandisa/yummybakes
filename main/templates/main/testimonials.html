@@ -1,175 +1,55 @@
 {% extends 'main/base.html' %}
-{% load static %}
 {% block title %}Reviews – Yummy Bakes{% endblock %}
-
+{% block install_auto %}false{% endblock %}
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker yb-kicker--gold" style="margin-bottom:1rem;">-- Happy Customers</span>
-  <h1>What People Are Saying</h1>
+  <span class="yb-script">Happy customers</span>
+  <h1>What people are saying</h1>
   <p>Real feedback from real clients across the Eastern Cape and beyond.</p>
 </div>
 
-<!-- TESTIMONIALS LIST -->
 <section class="yb-section yb-section--cream">
   <div class="yb-section__inner">
-
     {% if testimonials %}
-    <div class="yb-testi-list">
+    <div class="yb-reviews">
       {% for t in testimonials %}
-      <article class="yb-review reveal">
-        <div class="yb-review__stars">
-          <div class="yb-review__star"></div>
-          <div class="yb-review__star"></div>
-          <div class="yb-review__star"></div>
-          <div class="yb-review__star"></div>
-          <div class="yb-review__star"></div>
-        </div>
-        <p class="yb-review__quote">{{ t.message }}</p>
-        <div class="yb-review__rule"></div>
-        <span class="yb-review__author">
-          {{ t.name }}{% if t.location %} &mdash; {{ t.location }}{% endif %}
-        </span>
-      </article>
+      <blockquote class="yb-review reveal">
+        <p>{{ t.message }}</p>
+        <footer>{{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</footer>
+      </blockquote>
       {% endfor %}
     </div>
     {% else %}
-    <div style="text-align:center;padding:4rem 2rem;color:var(--soft);">
-      <p style="font-family:'Lora',serif;font-style:italic;font-size:1.1rem;">No reviews yet &mdash; be the first to leave one!</p>
-    </div>
+    <p class="yb-empty">No reviews yet. Be the first to leave one!</p>
     {% endif %}
-
   </div>
 </section>
 
-<!-- LEAVE A REVIEW -->
 <section class="yb-section yb-section--blush">
-  <div class="yb-section__inner" style="max-width:680px;">
-
-    <div style="text-align:center;margin-bottom:2.5rem;" class="reveal">
-      <span class="yb-kicker yb-kicker--center">Share Your Experience</span>
-      <h2 class="yb-section-title">We'd Love Your Feedback</h2>
-      <p class="yb-section-sub" style="margin:0.75rem auto 0;text-align:center;">If you've enjoyed your order, please leave us a quick note below.</p>
-    </div>
-
-    <form method="POST" class="reveal" style="background:var(--white);padding:2.5rem;border-radius:var(--radius);border:1px solid var(--rule);">
-      {% csrf_token %}
-
-      <div class="yb-form-group">
-        <label for="id_name">Your Name *</label>
-        {{ form.name }}
-        {% if form.name.errors %}<ul>{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-      </div>
-
-      <div class="yb-form-group">
-        <label for="id_location">Location <span style="font-weight:400;color:var(--soft);">(optional)</span></label>
-        {{ form.location }}
-      </div>
-
-      <div class="yb-form-group">
-        <label for="id_message">Your Message *</label>
-        {{ form.message }}
-        {% if form.message.errors %}<ul>{% for e in form.message.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-      </div>
-
-      {{ form.honeypot }}
-
-      <button type="submit" class="yb-btn yb-btn--fill" style="width:100%;justify-content:center;">
-        Submit Review
-      </button>
-    </form>
-
+  <div class="yb-heading reveal">
+    <span class="yb-script">Share your experience</span>
+    <h2>We'd love your feedback</h2>
   </div>
+  <form method="POST" class="yb-form-card reveal">
+    {% csrf_token %}
+    <div class="yb-form-group">
+      <label for="id_name">Your name *</label>
+      {{ form.name }}
+      {% if form.name.errors %}<ul>{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="yb-form-group">
+      <label for="id_location">Location <span>(optional)</span></label>
+      {{ form.location }}
+    </div>
+    <div class="yb-form-group">
+      <label for="id_message">Your message *</label>
+      {{ form.message }}
+      {% if form.message.errors %}<ul>{% for e in form.message.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {{ form.honeypot }}
+    <button type="submit" class="yb-btn yb-btn--fill yb-btn--wide">Submit review</button>
+  </form>
 </section>
-
-<style>
-/* Reviews-specific styles — magazine spread layout */
-.yb-testi-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
-}
-.yb-review {
-  background: var(--white);
-  padding: 2rem 2rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--rose);
-  transition: var(--ease);
-}
-.yb-review:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(90,58,46,0.08);
-  border-left-color: var(--ink-mid);
-}
-.yb-review__stars {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 1rem;
-}
-.yb-review__star {
-  width: 11px; height: 11px;
-  background: var(--gold);
-  clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
-}
-.yb-review__quote {
-  font-family: 'Lora', serif;
-  font-style: italic;
-  font-size: 1rem;
-  color: var(--ink);
-  line-height: 1.8;
-  margin-bottom: 1.25rem;
-}
-.yb-review__rule {
-  width: 28px; height: 1px;
-  background: var(--rose);
-  margin-bottom: 0.85rem;
-}
-.yb-review__author {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-mid);
-}
-
-/* Force django form fields to match site styling */
-.yb-form-group input[type="text"],
-.yb-form-group input[type="email"],
-.yb-form-group textarea,
-form[method="POST"] input[type="text"],
-form[method="POST"] input[type="email"],
-form[method="POST"] textarea {
-  width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1.5px solid rgba(90,58,46,0.15);
-  border-radius: var(--radius);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
-  color: var(--ink);
-  background: var(--white);
-  transition: var(--ease);
-  outline: none;
-}
-form[method="POST"] input:focus,
-form[method="POST"] textarea:focus {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 3px rgba(216,155,155,0.15);
-}
-form[method="POST"] textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-form[method="POST"] ul {
-  list-style: none;
-  color: #c0392b;
-  font-size: 0.825rem;
-  margin-bottom: 0.5rem;
-}
-
-@media (max-width: 768px) {
-  .yb-testi-list { grid-template-columns: 1fr; }
-}
-</style>
 
 {% endblock %}

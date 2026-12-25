@@ -1,0 +1,12 @@
+{# Grid of cake photos. Expects "designs", a list of GalleryImage. #}
+<div class="yb-cats">
+  {% for design in designs %}
+  <div class="yb-cat reveal">
+    <button type="button" class="yb-cat__img" data-lightbox="{{ design.image.url }}" data-title="{{ design.title }}" aria-label="Enlarge photo: {{ design.title }}">
+      <img src="{{ design.image.url }}" alt="{{ design.title }}" loading="lazy" decoding="async">
+    </button>
+    <span class="yb-cat__name">{{ design.title }}</span>
+    <a href="{% url 'order' %}?item={{ design.title|urlencode }}&amp;img_url={{ design.image.url|urlencode }}" class="yb-cat__link" aria-label="Order this design: {{ design.title }}">Order this design</a>
+  </div>
+  {% endfor %}
+</div>

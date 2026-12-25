@@ -206,8 +206,11 @@
     q.addEventListener('click', () => {
       const item = q.closest('.yb-faq-item');
       const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.yb-faq-item').forEach(i => i.classList.remove('open'));
-      if (!isOpen) item.classList.add('open');
+      document.querySelectorAll('.yb-faq-item').forEach(i => {
+        i.classList.remove('open');
+        i.querySelector('.yb-faq-item__q').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) { item.classList.add('open'); q.setAttribute('aria-expanded', 'true'); }
     });
   });
 </script>

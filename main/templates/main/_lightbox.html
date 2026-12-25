@@ -1,0 +1,32 @@
+<div class="yb-lightbox" id="lightbox" role="dialog" aria-label="Enlarged photo">
+  <button type="button" class="yb-lightbox__close" id="lightboxClose" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+  <img class="yb-lightbox__img" id="lightboxImg" alt="">
+  <p class="yb-lightbox__title" id="lightboxTitle"></p>
+</div>
+<script>
+  (function () {
+    const box = document.getElementById('lightbox');
+    const img = document.getElementById('lightboxImg');
+    const title = document.getElementById('lightboxTitle');
+    const closeBtn = document.getElementById('lightboxClose');
+    let opener = null;
+    function close() {
+      if (!box.classList.contains('open')) return;
+      box.classList.remove('open');
+      document.body.style.overflow = '';
+      img.removeAttribute('src');
+      opener.focus();
+    }
+    document.querySelectorAll('[data-lightbox]').forEach(b => b.addEventListener('click', () => {
+      opener = b;
+      img.src = b.dataset.lightbox;
+      img.alt = title.textContent = b.dataset.title;
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }));
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  })();
+</script>

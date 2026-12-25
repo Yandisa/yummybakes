@@ -1,57 +1,38 @@
 {% extends 'main/base.html' %}
-{% load static %}
 {% block title %}Menu – Yummy Bakes{% endblock %}
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker yb-kicker--gold" style="margin-bottom:1rem;">-- What We Bake</span>
-  <h1>Our Menu</h1>
-  <p>Explore our handcrafted offerings &mdash; tap a category to see what's available.</p>
+  <span class="yb-script">What we bake</span>
+  <h1>Our menu</h1>
+  <p>Explore our handcrafted cakes and treats. Tap a category to see the designs.</p>
 </div>
 
-<section class="yb-section yb-section--cream" style="padding-top:3rem;">
-
-  {% if category_cards %}
-  <div class="yb-menu-grid">
-    {% for cat in category_cards %}
-    <a href="{% url 'menu_category' cat.key %}" class="yb-menu-card">
-      <img src="{{ cat.image_url }}" alt="{{ cat.label }}" loading="lazy" decoding="async">
-      <div class="yb-menu-card__overlay">
-        <div>
-          <span class="yb-menu-card__count">{{ cat.item_count }} {% if cat.item_count == 1 %}design{% else %}designs{% endif %}</span>
-          <span class="yb-menu-card__label">{{ cat.label }}</span>
-        </div>
-      </div>
-    </a>
-    {% endfor %}
+<section class="yb-section yb-section--cream">
+  <div class="yb-section__inner">
+    {% if category_cards %}
+    <div class="yb-cats">
+      {% for cat in category_cards %}
+      <a href="{% url 'menu_category' cat.key %}" class="yb-cat reveal">
+        <span class="yb-cat__img"><img src="{{ cat.image_url }}" alt="" loading="lazy" decoding="async"></span>
+        <span class="yb-cat__name">{{ cat.label }}</span>
+        <span class="yb-cat__link">See {{ cat.item_count }} design{{ cat.item_count|pluralize }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="yb-empty">Our menu is being prepared. Check back soon, or send us a custom request.</p>
+    {% endif %}
   </div>
-
-  <div style="text-align:center;padding:4rem 2rem 0;" class="reveal">
-    <p style="color:var(--soft);margin-bottom:1.5rem;font-size:0.95rem;">Want something different? We do custom orders.</p>
-    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place a Custom Order</a>
-  </div>
-
-  {% else %}
-  <div style="text-align:center;padding:5rem 2rem;color:var(--soft);">
-    <p style="font-family:'Lora',serif;font-style:italic;font-size:1.1rem;margin-bottom:1.5rem;">
-      Our menu is being prepared &mdash; check back soon, or send us a custom request.
-    </p>
-    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place a Custom Order</a>
-  </div>
-  {% endif %}
-
 </section>
 
-<style>
-.yb-menu-card__count {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.65);
-  margin-bottom: 4px;
-}
-</style>
+<section class="yb-cta">
+  <div class="reveal">
+    <span class="yb-script">Want something different?</span>
+    <h2 class="yb-cta__title">We love custom orders</h2>
+    <p class="yb-cta__sub">Tell us your vision and we will handle the rest.</p>
+    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place a custom order</a>
+  </div>
+</section>
 
 {% endblock %}

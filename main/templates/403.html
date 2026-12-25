@@ -1,8 +1,13 @@
 {% extends 'main/base.html' %}
+{% block title %}No access – Yummy Bakes{% endblock %}
+{% block install_auto %}false{% endblock %}
 {% block content %}
-  <div class="container py-5 text-center">
-    <h1 class="display-4 text-danger">403 Forbidden</h1>
-    <p>You don't have permission to access this page.</p>
-    <a href="{% url 'home' %}" class="btn btn-secondary mt-4">Go Home</a>
-  </div>
+
+<section class="yb-notice">
+  <span class="yb-script">Sorry!</span>
+  <h1>You don't have access to this page</h1>
+  <p>If you think this is a mistake, please contact us.</p>
+  <div class="yb-notice__actions"><a href="{% url 'home' %}" class="yb-btn yb-btn--fill">Back to home</a><a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View menu</a></div>
+</section>
+
 {% endblock %}

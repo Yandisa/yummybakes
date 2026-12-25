@@ -1,37 +1,19 @@
 {% extends 'main/base.html' %}
-{% block title %}Order Received – Yummy Bakes{% endblock %}
-
+{% block title %}Order received – Yummy Bakes{% endblock %}
+{% block install_auto %}false{% endblock %}
 {% block content %}
 
-<section class="yb-section yb-section--cream" style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding-top:8rem;">
-  <div style="max-width:560px;text-align:center;" class="reveal">
-
-    <div style="width:64px;height:64px;border-radius:50%;background:var(--blush);border:2px solid var(--rose);display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;">
-      <i class="fas fa-check" style="color:var(--rose);font-size:1.5rem;"></i>
-    </div>
-
-    <span class="yb-kicker yb-kicker--center" style="margin-bottom:0.75rem;">Order Received</span>
-    <h1 class="yb-section-title" style="font-size:clamp(2rem,4vw,2.8rem);margin-bottom:1rem;">
-      Thank You for Your Order!
-    </h1>
-    <p style="font-size:1rem;color:var(--soft);line-height:1.75;margin-bottom:2rem;">
-      We've received your order details and will be in touch shortly to confirm availability, pricing, and the next steps.
-    </p>
-
-    <div style="background:var(--blush-pale);border-left:3px solid var(--rose);border-radius:0 var(--radius) var(--radius) 0;padding:1.25rem 1.5rem;margin-bottom:2.5rem;text-align:left;">
-      <strong style="color:var(--ink);font-size:0.85rem;display:block;margin-bottom:6px;">What happens next?</strong>
-      <p style="font-size:0.9rem;color:var(--soft);margin:0;line-height:1.7;">
-        We'll reach out within 24 hours to confirm everything. A 50% deposit will be required to secure your booking.
-      </p>
-    </div>
-
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-      <a href="https://wa.me/27849523821" target="_blank" class="yb-btn yb-btn--fill">
-        <i class="fab fa-whatsapp"></i> Message Us on WhatsApp
-      </a>
-      <a href="{% url 'home' %}" class="yb-btn yb-btn--ghost">Back to Home</a>
-    </div>
-
+<section class="yb-notice">
+  <span class="yb-script">Order received</span>
+  <h1>Thank you for your order!</h1>
+  <p>We've received your details and will be in touch shortly to confirm availability, pricing and the next steps.</p>
+  <div class="yb-form-note">
+    <strong>What happens next?</strong>
+    We'll reach out within 24 hours to confirm everything. A 50% deposit will be required to secure your booking.
+  </div>
+  <div class="yb-notice__actions">
+    <a href="https://wa.me/27849523821" target="_blank" rel="noopener" class="yb-btn yb-btn--fill"><i class="fab fa-whatsapp" aria-hidden="true"></i> Message us on WhatsApp</a>
+    <a href="{% url 'home' %}" class="yb-btn yb-btn--ghost">Back to home</a>
   </div>
 </section>
 

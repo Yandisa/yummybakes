@@ -4,49 +4,45 @@
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker" style="color:var(--sand);margin-bottom:1rem;">--&nbsp;Our Story</span>
-  <h1>The Heart Behind<br><em style="font-style:italic;color:var(--terra-l);">Yummy Bakes</em></h1>
+  <span class="yb-script">Our story</span>
+  <h1>The heart behind <em>Yummy Bakes</em></h1>
   <p>A story of passion, creativity and handcrafted love from Tsomo.</p>
 </div>
 
-<div class="yb-about-split">
-  <div class="yb-about-img reveal">
-    <img src="{% static 'images/xola_about.jpg' %}" alt="Xola – Founder of Yummy Bakes" loading="lazy" decoding="async">
-  </div>
-  <div class="yb-about-text reveal">
-    <span class="yb-kicker">Our Story</span>
-    <h2>Meet Xola, the Baker Behind Yummy Bakes</h2>
-    <p>What began as a humble kitchen passion has grown into a love for creating joyful, unforgettable bakes. Founded by <strong>Xola</strong>, a self-taught baker with an eye for detail and a deep love for celebration.</p>
-    <p>From elegant wedding cakes to playful birthday treats, we are proud to be part of your sweetest moments &mdash; one slice at a time.</p>
-    <div class="yb-quote">
-      <p>&ldquo;Every bake tells a story &mdash; and yours starts here.&rdquo;</p>
+<section class="yb-section yb-section--cream">
+  <div class="yb-section__inner yb-about">
+    <img src="{% static 'images/xola_about.jpg' %}" alt="Xola, founder of Yummy Bakes" class="yb-about__img reveal" loading="lazy" decoding="async">
+    <div class="reveal">
+      <h2>Meet Xola, the baker behind Yummy Bakes</h2>
+      <p>What began as a humble kitchen passion has grown into a love for creating joyful, unforgettable bakes. Founded by <strong>Xola</strong>, a self-taught baker with an eye for detail and a deep love for celebration.</p>
+      <p>From elegant wedding cakes to playful birthday treats, we are proud to be part of your sweetest moments, one slice at a time.</p>
+      <p class="yb-script yb-about__quote">&ldquo;Every bake tells a story, and yours starts here.&rdquo;</p>
+      <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an order</a>
     </div>
-    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an Order</a>
   </div>
-</div>
+</section>
 
-<section class="yb-section yb-section--cream-d">
+<section class="yb-section yb-section--cream">
   <div class="yb-section__inner">
-    <div style="text-align:center;margin-bottom:3rem;" class="reveal">
-      <span class="yb-kicker yb-kicker--center">What We Offer</span>
-      <h2 class="yb-section-title">Beyond Just Cakes</h2>
-      <p class="yb-section-sub" style="margin:0.75rem auto 0;text-align:center;">We are here to help you celebrate every occasion in style.</p>
+    <div class="yb-heading reveal">
+      <span class="yb-script">What we offer</span>
+      <h2>Beyond just cakes</h2>
     </div>
-    <div class="yb-srv-grid">
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">01</span>
-        <p class="yb-srv__title">Custom Party Packs</p>
-        <p class="yb-srv__text">Matching cupcakes, themed sweets and favour bags for the perfect all-in-one celebration setup.</p>
+    <div class="yb-reviews">
+      <div class="yb-info reveal">
+        <i class="fas fa-gift" aria-hidden="true"></i>
+        <h3>Custom party packs</h3>
+        <p>Matching cupcakes, themed sweets and favour bags for the perfect all-in-one celebration setup.</p>
       </div>
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">02</span>
-        <p class="yb-srv__title">Balloon Garlands</p>
-        <p class="yb-srv__text">Camera-ready setups perfect for birthdays, cake pickups and intimate events of all sizes.</p>
+      <div class="yb-info reveal">
+        <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+        <h3>Balloon garlands</h3>
+        <p>Camera-ready setups perfect for birthdays, cake pickups and intimate events of all sizes.</p>
       </div>
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">03</span>
-        <p class="yb-srv__title">Local Delivery</p>
-        <p class="yb-srv__text">Delivery available across Tsomo, Cofimvaba, Ngcobo, Ngqamakhwe and surrounding areas.</p>
+      <div class="yb-info reveal">
+        <i class="fas fa-truck" aria-hidden="true"></i>
+        <h3>Local delivery</h3>
+        <p>Delivery available across Tsomo, Cofimvaba, Ngcobo, Ngqamakhwe and surrounding areas.</p>
       </div>
     </div>
   </div>
@@ -54,10 +50,10 @@
 
 <section class="yb-cta">
   <div class="reveal">
-    <span class="yb-cta__kicker">Let&rsquo;s Create Together</span>
-    <h2 class="yb-cta__title">Order Something Special</h2>
-    <p class="yb-cta__sub">Whether it&rsquo;s a birthday, wedding or just because &mdash; we&rsquo;ve got you.</p>
-    <a href="{% url 'order' %}" class="yb-btn yb-btn--white">Start Your Order</a>
+    <span class="yb-script">Let&rsquo;s create together</span>
+    <h2 class="yb-cta__title">Order something special</h2>
+    <p class="yb-cta__sub">Whether it&rsquo;s a birthday, a wedding or just because, we&rsquo;ve got you.</p>
+    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Start your order</a>
   </div>
 </section>
 

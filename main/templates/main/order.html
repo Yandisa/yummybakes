@@ -5,27 +5,27 @@
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker" style="color:var(--sand);margin-bottom:1rem;">-- Let&rsquo;s Get Started</span>
-  <h1>Place Your Order</h1>
+  <span class="yb-script">Let&rsquo;s get started</span>
+  <h1>Place your order</h1>
   <p>Submit your details below and we will confirm everything with you directly.</p>
 </div>
 
 <div class="yb-form-wrap">
 
-  <div class="yb-form-note reveal">
+  <div class="yb-form-note">
     <strong>How it works</strong>
     After submitting, we will confirm availability, pricing and payment details. A 50% deposit is required to secure your booking.
   </div>
 
   {% if selected_image_url %}
   <div class="reveal" style="margin-bottom:1.5rem;text-align:center;">
-    <p style="font-size:0.8rem;color:var(--soft);margin-bottom:0.75rem;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;">Your Selected Design</p>
+    <p style="font-size:0.94rem;color:var(--soft);margin-bottom:0.75rem;font-weight:600;">Your selected design</p>
     <img src="{{ selected_image_url }}" alt="{{ form.item.value }}"
          style="max-height:280px;border-radius:8px;border:1px solid rgba(30,18,8,0.1);object-fit:cover;">
   </div>
   {% endif %}
 
-  <form action="" method="POST" enctype="multipart/form-data" class="reveal">
+  <form action="" method="POST" enctype="multipart/form-data" class="yb-form-card">
     {% csrf_token %}
     {{ form.website }}
     {{ form.form_rendered_at }}
@@ -41,47 +41,47 @@
     {% endif %}
 
     <div class="yb-form-group">
-      <label for="name">Your Name *</label>
+      <label for="name">Your name *</label>
       <input type="text" name="name" id="name" required placeholder="e.g. Thandi Dlamini"
              value="{{ form.name.value|default_if_none:'' }}">
       {% if form.name.errors %}<ul>{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
 
     <div class="yb-form-group">
-      <label for="email">Email Address <span style="font-weight:400;color:var(--soft);">(optional)</span></label>
+      <label for="email">Email address <span>(optional)</span></label>
       <input type="email" name="email" id="email" placeholder="e.g. thandi@gmail.com"
              value="{{ form.email.value|default_if_none:'' }}">
     </div>
 
     <div class="yb-form-group">
-      <label for="phone">Contact Number *</label>
+      <label for="phone">Contact number *</label>
       <input type="tel" name="phone" id="phone" required placeholder="e.g. 073 123 4567"
              value="{{ form.phone.value|default_if_none:'' }}">
       {% if form.phone.errors %}<ul>{% for e in form.phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
 
     <div class="yb-form-group">
-      <label for="item">What Would You Like? *</label>
+      <label for="item">What would you like? *</label>
       <input type="text" name="item" id="item" required placeholder="e.g. Vanilla Birthday Cake, 2-tier"
              value="{{ form.item.value|default_if_none:'' }}">
       {% if form.item.errors %}<ul>{% for e in form.item.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
 
     <div class="yb-form-group">
-      <label for="date">Preferred Date *</label>
+      <label for="date">Preferred date *</label>
       <input type="date" name="date" id="date" required value="{{ form.date.value|default_if_none:'' }}">
       {% if form.date.errors %}<ul>{% for e in form.date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
 
     <div class="yb-form-group">
-      <label for="notes">Special Instructions</label>
+      <label for="notes">Special instructions</label>
       <textarea name="notes" id="notes" rows="4" placeholder="Theme, colours, servings, dietary needs, delivery address...">{{ form.notes.value|default_if_none:'' }}</textarea>
     </div>
 
     <div class="yb-form-group">
       <label for="reference_image">
-        Reference Image
-        <span style="font-weight:400;color:var(--soft);">
+        Reference image
+        <span>
           {% if selected_image_url %}(your selected design will be attached — upload a different one to override){% else %}(optional){% endif %}
         </span>
       </label>
@@ -98,8 +98,8 @@
     </div>
     {% endif %}
 
-    <button type="submit" class="yb-btn yb-btn--fill" style="width:100%;justify-content:center;font-size:0.85rem;padding:15px;">
-      Submit Order
+    <button type="submit" class="yb-btn yb-btn--fill yb-btn--wide">
+      Submit order
     </button>
   </form>
 

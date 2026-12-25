@@ -1,8 +1,13 @@
 {% extends 'main/base.html' %}
+{% block title %}Page not found – Yummy Bakes{% endblock %}
+{% block install_auto %}false{% endblock %}
 {% block content %}
-<section class="container py-5 text-center">
-  <h1 class="display-4 text-danger">Oops! Page Not Found (404)</h1>
-  <p class="lead text-muted">It looks like the page you're looking for doesn’t exist.</p>
-  <a href="{% url 'home' %}" class="btn btn-warning mt-3">Back to Homepage</a>
+
+<section class="yb-notice">
+  <span class="yb-script">Oh crumbs!</span>
+  <h1>Page not found</h1>
+  <p>The page you're looking for doesn't exist or has moved.</p>
+  <div class="yb-notice__actions"><a href="{% url 'home' %}" class="yb-btn yb-btn--fill">Back to home</a><a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View menu</a></div>
 </section>
+
 {% endblock %}

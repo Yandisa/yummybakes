@@ -1,88 +1,31 @@
 {% extends 'main/base.html' %}
-{% load static %}
 {% block title %}Gallery – Yummy Bakes{% endblock %}
 {% block content %}
 
-<div class="yb-gallery-hero">
-  <span class="yb-kicker yb-kicker--center yb-kicker--sand" style="margin-bottom:1rem;">Our Work</span>
-  <h1>The Gallery</h1>
-  <p>Every image is a bake we poured our heart into.</p>
+<div class="yb-page-hero">
+  <span class="yb-script">Our work</span>
+  <h1>The gallery</h1>
+  <p>Every image is a bake we poured our heart into. Tap a photo to see it larger.</p>
 </div>
 
-<div class="yb-gallery-grid">
-  {% for image in images %}
-  <div class="yb-gallery-item reveal">
-    <img src="{{ image.image.url }}" alt="{{ image.title }}" loading="lazy" decoding="async" width="400" height="400" onclick="openLightbox('{{ image.image.url|escapejs }}','{{ image.title|escapejs }}')">
-    <div class="yb-gallery-item__overlay">
-      <a href="{% url 'order' %}?item={{ image.title|urlencode }}&img_url={{ image.image.url|urlencode }}" class="yb-order-btn">
-        <i class="fas fa-shopping-bag"></i> Order This
-      </a>
-    </div>
+<section class="yb-section yb-section--cream">
+  <div class="yb-section__inner">
+    {% if images %}
+      {% include 'main/_design_cards.html' with designs=images %}
+    {% else %}
+      <p class="yb-empty">No gallery images yet. Check back soon.</p>
+    {% endif %}
   </div>
-  {% empty %}
-  <div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--soft);">
-    <p>No gallery images yet &mdash; check back soon.</p>
+</section>
+
+<section class="yb-cta">
+  <div class="reveal">
+    <span class="yb-script">Have something else in mind?</span>
+    <h2 class="yb-cta__title">Order a custom design</h2>
+    <p class="yb-cta__sub">Send us your inspiration and we'll bring it to life.</p>
+    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Start your order</a>
   </div>
-  {% endfor %}
-</div>
+</section>
 
-<div style="text-align:center;padding:3rem 2rem 5rem;" class="reveal">
-  <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Order a Custom Design</a>
-</div>
-
-<div class="yb-lightbox" id="lightbox">
-  <button class="yb-lightbox__close" id="lightboxClose"><i class="fas fa-times"></i></button>
-  <img class="yb-lightbox__img" id="lightboxImg" src="" alt="">
-  <p class="yb-lightbox__title" id="lightboxTitle"></p>
-</div>
-
-<style>
-.yb-gallery-item__overlay {
-  opacity: 0;
-  transition: var(--ease);
-  background: rgba(90,58,46,0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.yb-gallery-item:hover .yb-gallery-item__overlay { opacity: 1; }
-.yb-order-btn {
-  background: var(--white);
-  color: var(--ink-mid);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 10px 18px;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: var(--ease);
-}
-.yb-order-btn:hover {
-  background: var(--rose);
-  color: var(--white);
-}
-</style>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  function openLightbox(src, title) {
-    document.getElementById('lightboxImg').src = src;
-    document.getElementById('lightboxTitle').textContent = title;
-    document.getElementById('lightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  document.getElementById('lightboxClose').addEventListener('click', () => {
-    document.getElementById('lightbox').classList.remove('open');
-    document.body.style.overflow = '';
-    document.getElementById('lightboxImg').src = '';
-  });
-  document.getElementById('lightbox').addEventListener('click', function(e) {
-    if (e.target === this) { this.classList.remove('open'); document.body.style.overflow = ''; document.getElementById('lightboxImg').src = ''; }
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow = ''; } });
-</script>
+{% include 'main/_lightbox.html' %}
 {% endblock %}

@@ -4,14 +4,14 @@
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker yb-kicker--gold" style="margin-bottom:1rem;">-- Tell Us About It</span>
-  <h1>Share Your Experience</h1>
+  <span class="yb-script">Tell us about it</span>
+  <h1>Share your experience</h1>
   <p>We'd love to hear about your bake.</p>
 </div>
 
 <div class="yb-form-wrap">
 
-  <form method="POST" novalidate class="reveal">
+  <form method="POST" novalidate class="yb-form-card">
     {% csrf_token %}
 
     <div class="yb-form-group">
@@ -21,7 +21,7 @@
     </div>
 
     <div class="yb-form-group">
-      <label for="id_location">Location <span style="font-weight:400;color:var(--soft);">(optional)</span></label>
+      <label for="id_location">Location <span>(optional)</span></label>
       {{ form.location }}
     </div>
 
@@ -33,35 +33,11 @@
 
     {{ form.honeypot }}
 
-    <button type="submit" class="yb-btn yb-btn--fill" style="width:100%;justify-content:center;">
+    <button type="submit" class="yb-btn yb-btn--fill yb-btn--wide">
       Submit Testimonial
     </button>
   </form>
 
 </div>
-
-<style>
-form[method="POST"] input[type="text"],
-form[method="POST"] input[type="email"],
-form[method="POST"] textarea {
-  width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1.5px solid rgba(90,58,46,0.15);
-  border-radius: var(--radius);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
-  color: var(--ink);
-  background: var(--white);
-  transition: var(--ease);
-  outline: none;
-}
-form[method="POST"] input:focus,
-form[method="POST"] textarea:focus {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 3px rgba(216,155,155,0.15);
-}
-form[method="POST"] textarea { resize:vertical; min-height:120px; }
-form[method="POST"] ul { list-style:none; color:#c0392b; font-size:0.825rem; margin-bottom:0.5rem; }
-</style>
 
 {% endblock %}

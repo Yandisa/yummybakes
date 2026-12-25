@@ -30,7 +30,7 @@ class HomePageTests(TestCase):
             self.assertNotRegex(self.client.get(page).content.decode(), r'From R|8431|7431')
 
     def test_unknown_page_is_a_404(self):
-        self.assertContains(self.client.get('/nope/'), 'Page Not Found', status_code=404)
+        self.assertContains(self.client.get('/nope/'), 'Page not found', status_code=404)
 
     def test_menu_counts_designs(self):
         add_photo('kids', 'one')

@@ -1,9 +1,13 @@
-<!-- 500.html -->
-{% extends "main/base.html" %}
+{% extends 'main/base.html' %}
+{% block title %}Something went wrong – Yummy Bakes{% endblock %}
+{% block install_auto %}false{% endblock %}
 {% block content %}
-  <div class="text-center py-5">
-    <h1 class="display-4">500 - Server Error</h1>
-    <p>Sorry! Something went wrong on our end.</p>
-    <a href="{% url 'home' %}" class="btn btn-warning mt-3">Go Home</a>
-  </div>
+
+<section class="yb-notice">
+  <span class="yb-script">Sorry!</span>
+  <h1>Something went wrong on our side</h1>
+  <p>Please try again in a few minutes, or message us on WhatsApp.</p>
+  <div class="yb-notice__actions"><a href="{% url 'home' %}" class="yb-btn yb-btn--fill">Back to home</a><a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View menu</a></div>
+</section>
+
 {% endblock %}

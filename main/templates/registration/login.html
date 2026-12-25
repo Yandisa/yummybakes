@@ -1,11 +1,19 @@
 {% extends 'main/base.html' %}
+{% block title %}Staff login – Yummy Bakes{% endblock %}
+{% block install_auto %}false{% endblock %}
 {% block content %}
-<section class="container py-5" style="max-width: 500px;">
-  <h2 class="mb-4">Login</h2>
-  <form method="POST">
+
+<div class="yb-page-hero">
+  <span class="yb-script">Welcome back</span>
+  <h1>Staff login</h1>
+</div>
+
+<div class="yb-form-wrap">
+  <form method="POST" class="yb-form-card">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="btn btn-warning">Login</button>
+    <button type="submit" class="yb-btn yb-btn--fill yb-btn--wide">Log in</button>
   </form>
-</section>
+</div>
+
 {% endblock %}

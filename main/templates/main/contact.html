@@ -5,15 +5,14 @@
 {% block content %}
 
 <div class="yb-page-hero">
-  <span class="yb-kicker" style="color:var(--sand);margin-bottom:1rem;">-- Say Hello</span>
-  <h1>Get in Touch</h1>
+  <span class="yb-script">Say hello</span>
+  <h1>Get in touch</h1>
   <p>Have a question or a custom request? We&rsquo;d love to hear from you.</p>
 </div>
 
 <div class="yb-contact-grid">
   <div class="yb-contact-info reveal">
-    <span class="yb-kicker">Reach Us</span>
-    <h3>Let&rsquo;s Talk Bakes</h3>
+    <h2>Let&rsquo;s talk bakes</h2>
     <p>The easiest way to reach us is WhatsApp. We typically respond within a few hours.</p>
 
     <div class="yb-contact-item">
@@ -46,10 +45,9 @@
     </div>
   </div>
 
-  <div class="reveal">
-    <span class="yb-kicker">Send a Message</span>
-    <h3 style="font-family:'Lora',serif;font-size:1.75rem;margin-bottom:2rem;">We&rsquo;ll Get Back to You</h3>
-    <form method="POST" action="{% url 'contact' %}">
+  <div>
+    <form method="POST" action="{% url 'contact' %}" class="yb-form-card">
+      <h2>Send a message</h2>
       {% csrf_token %}
       {{ form.website }}
       {{ form.form_rendered_at }}
@@ -61,17 +59,17 @@
       {% endif %}
 
       <div class="yb-form-group">
-        <label for="id_name">Your Name</label>
+        <label for="id_name">Your name</label>
         <input type="text" name="name" id="id_name" required placeholder="e.g. Thandi Dlamini" value="{{ form.name.value|default_if_none:'' }}">
         {% if form.name.errors %}<ul>{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
       </div>
       <div class="yb-form-group">
-        <label for="id_email">Email Address</label>
+        <label for="id_email">Email address</label>
         <input type="email" name="email" id="id_email" required placeholder="e.g. thandi@gmail.com" value="{{ form.email.value|default_if_none:'' }}">
         {% if form.email.errors %}<ul>{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
       </div>
       <div class="yb-form-group">
-        <label for="id_message">Your Message</label>
+        <label for="id_message">Your message</label>
         <textarea name="message" id="id_message" rows="5" required placeholder="Tell us about your order or question...">{{ form.message.value|default_if_none:'' }}</textarea>
         {% if form.message.errors %}<ul>{% for e in form.message.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
       </div>
@@ -81,7 +79,7 @@
         {% if form.captcha.errors %}<ul>{% for e in form.captcha.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
       </div>
       {% endif %}
-      <button type="submit" class="yb-btn yb-btn--fill" style="width:100%;justify-content:center;">Send Message</button>
+      <button type="submit" class="yb-btn yb-btn--fill yb-btn--wide">Send message</button>
     </form>
   </div>
 </div>
