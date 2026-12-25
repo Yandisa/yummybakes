@@ -1,0 +1,27 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>Photos</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_upload' %}{% if current %}?category={{ current }}{% endif %}"><i class="fas fa-camera" aria-hidden="true"></i> Upload photos</a>{% endif %}
+</div>
+<h2 class="sub">Categories</h2>
+<div class="chips">
+  <a href="{% url 'dashboard_photos' %}"{% if not current %} aria-current="true"{% endif %}>All <b>{{ total }}</b></a>
+  {% for c in categories %}<a href="?category={{ c.key }}"{% if current == c.key %} aria-current="true"{% endif %}>{{ c.label }} <b>{{ c.count }}</b></a>{% endfor %}
+</div>
+{% if rows %}
+<ul class="grid">
+  {% for photo in rows %}
+  <li>
+    <img src="{{ photo.image.url }}" alt="" loading="lazy" decoding="async">
+    <b>{{ photo.title }}</b><span>{{ photo.get_category_display }}</span>
+    <div class="links">
+      {% if can.change %}<a href="{% url 'dashboard_edit' 'photos' photo.pk %}" aria-label="Edit {{ photo.title }}">Edit</a>{% endif %}
+      {% if can.delete %}<a class="danger" href="{% url 'dashboard_delete' 'photos' photo.pk %}" aria-label="Delete {{ photo.title }}">Delete</a>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<section class="card"><p class="empty">No photos in this category yet. It appears on the website once you add one.</p></section>{% endif %}
+{% with '&category='|add:current as extra %}{% include 'dashboard/_pages.html' %}{% endwith %}
+{% endblock %}

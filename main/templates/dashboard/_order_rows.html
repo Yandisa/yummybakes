@@ -1,0 +1,11 @@
+<ul class="list">
+  {% for order in orders %}
+  <li>
+    <a class="row" href="{% url 'dashboard_order' order.pk %}">
+      <span class="date{% if order.date < today and not order.notified %} date--late{% endif %}"><b>{{ order.date|date:"j" }}</b>{{ order.date|date:"M" }}</span>
+      <span class="row__main"><b>{{ order.name }}</b><span>{{ order.item }}</span></span>
+      {% if order.notified %}<span class="tag tag--ok">Done</span>{% elif order.date < today %}<span class="tag tag--late">Date passed</span>{% else %}<span class="tag">New</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>

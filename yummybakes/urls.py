@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic import TemplateView, RedirectView
-from main import views
+from main import dashboard, views
 
 
 urlpatterns = [
@@ -18,6 +18,20 @@ urlpatterns = [
     path('manifest.webmanifest', views.manifest, name='manifest'),
     path('sw.js', views.service_worker, name='service_worker'),
     path('offline/', views.offline, name='offline'),
+
+    # Staff dashboard
+    path('dashboard/', dashboard.overview, name='dashboard'),
+    path('dashboard/orders/', dashboard.orders, name='dashboard_orders'),
+    path('dashboard/orders/<int:pk>/', dashboard.order_detail, name='dashboard_order'),
+    path('dashboard/photos/', dashboard.photos, name='dashboard_photos'),
+    path('dashboard/photos/upload/', dashboard.upload, name='dashboard_upload'),
+    path('dashboard/reviews/', dashboard.reviews, name='dashboard_reviews'),
+    path('dashboard/offers/', dashboard.offers, name='dashboard_offers'),
+    path('dashboard/prices/', dashboard.prices, name='dashboard_prices'),
+    path('dashboard/<str:section>/add/', dashboard.add, name='dashboard_add'),
+    path('dashboard/<str:section>/<int:pk>/edit/', dashboard.edit, name='dashboard_edit'),
+    path('dashboard/<str:section>/<int:pk>/delete/', dashboard.delete, name='dashboard_delete'),
+    path('dashboard/<str:section>/<int:pk>/toggle/', dashboard.toggle, name='dashboard_toggle'),
 
     # Core Pages
     path('', views.home, name='home'),

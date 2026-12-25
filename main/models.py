@@ -1,28 +1,6 @@
-import os
-import io
 from django.db import models
-from django.core.files.base import ContentFile
-from PIL import Image
 
-
-def compress_image(image_field, max_size=(1200, 1200), quality=82):
-    """Resize and compress an image field in place, converting to JPEG."""
-    img = Image.open(image_field)
-
-    # Convert RGBA/P to RGB so JPEG save works
-    if img.mode in ('RGBA', 'P', 'LA'):
-        img = img.convert('RGB')
-
-    # Resize keeping aspect ratio
-    img.thumbnail(max_size, Image.LANCZOS)
-
-    output = io.BytesIO()
-    img.save(output, format='JPEG', quality=quality, optimize=True)
-    output.seek(0)
-
-    # Strip extension and force .jpg
-    base = os.path.splitext(os.path.basename(image_field.name))[0]
-    return ContentFile(output.read(), name=f"{base}.jpg")
+from .images import to_webp
 
 
 class Testimonial(models.Model):
@@ -72,8 +50,8 @@ class GalleryImage(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
-        if self.image and hasattr(self.image, 'file'):
-            self.image = compress_image(self.image, max_size=(1200, 1200), quality=82)
+        if self.image and not self.image._committed:  # new uploads only
+            self.image = to_webp(self.image)
         super().save(*args, **kwargs)
 
 
@@ -94,8 +72,8 @@ class MenuItem(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        if self.image and hasattr(self.image, 'file'):
-            self.image = compress_image(self.image, max_size=(1200, 1200), quality=82)
+        if self.image and not self.image._committed:  # new uploads only
+            self.image = to_webp(self.image)
         super().save(*args, **kwargs)
 
 
@@ -121,8 +99,8 @@ class Order(models.Model):
         return f"{self.name} - {self.item} ({self.date})"
 
     def save(self, *args, **kwargs):
-        if self.reference_image and hasattr(self.reference_image, 'file'):
-            self.reference_image = compress_image(self.reference_image, max_size=(1200, 1200), quality=82)
+        if self.reference_image and not self.reference_image._committed:  # new uploads only
+            self.reference_image = to_webp(self.reference_image)
         super().save(*args, **kwargs)
 
 
@@ -145,5 +123,5 @@ class SeasonalOffer(models.Model):
     def save(self, *args, **kwargs):
         # Compress new uploads only, not every time the offer is switched on or off
         if self.image and not self.image._committed:
-            self.image = compress_image(self.image, max_size=(1200, 1200), quality=82)
+            self.image = to_webp(self.image)
         super().save(*args, **kwargs)

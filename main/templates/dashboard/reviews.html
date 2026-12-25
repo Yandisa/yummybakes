@@ -1,0 +1,23 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head"><h1>Reviews</h1></div>
+{% for review in rows %}
+<section class="card item">
+  <div class="item__main">
+    <span class="tag{% if review.is_approved %} tag--ok{% endif %}">{% if review.is_approved %}On website{% else %}Waiting for approval{% endif %}</span>
+    <p>{{ review.message }}</p>
+    <b>{{ review.name }}{% if review.location %}, {{ review.location }}{% endif %}</b> <small>{{ review.created_at|date:"j M Y" }}</small>
+  </div>
+  <div class="actions">
+    {% if can.change %}
+      {% if review.is_approved %}{% include 'dashboard/_toggle.html' with pk=review.pk on=0 label='Hide' style='btn--line' %}
+      {% else %}{% include 'dashboard/_toggle.html' with pk=review.pk on=1 label='Approve' style='' %}{% endif %}
+      <a class="btn btn--line" href="{% url 'dashboard_edit' 'reviews' review.pk %}">Edit</a>
+    {% endif %}
+    {% if can.delete %}<a class="btn btn--danger" href="{% url 'dashboard_delete' 'reviews' review.pk %}">Delete</a>{% endif %}
+  </div>
+</section>
+{% empty %}<section class="card"><p class="empty">No reviews yet.</p></section>
+{% endfor %}
+{% include 'dashboard/_pages.html' with extra='' %}
+{% endblock %}

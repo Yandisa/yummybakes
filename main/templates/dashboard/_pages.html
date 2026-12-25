@@ -1,0 +1,7 @@
+{% if rows.paginator.num_pages > 1 %}
+<nav class="pages" aria-label="Pages">
+  {% if rows.has_previous %}<a class="btn btn--line" href="?page={{ rows.previous_page_number }}{{ extra }}">Previous</a>{% endif %}
+  <span>Page {{ rows.number }} of {{ rows.paginator.num_pages }}</span>
+  {% if rows.has_next %}<a class="btn btn--line" href="?page={{ rows.next_page_number }}{{ extra }}">Next</a>{% endif %}
+</nav>
+{% endif %}

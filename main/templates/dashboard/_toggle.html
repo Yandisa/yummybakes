@@ -1,0 +1,5 @@
+<form method="POST" action="{% url 'dashboard_toggle' section pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn {{ style }}" name="on" value="{{ on }}">{{ label }}</button>
+</form>

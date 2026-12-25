@@ -1,0 +1,28 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Hello, {{ request.user.first_name|default:request.user.username }}</h1>
+  {% if can_upload %}<a class="btn" href="{% url 'dashboard_upload' %}"><i class="fas fa-camera" aria-hidden="true"></i> Upload photos</a>{% endif %}
+</div>
+<div class="stats">
+  {% if orders is not None %}
+  <a href="{% url 'dashboard_orders' %}"><b>{{ new_order_count }}</b>New orders</a>
+  <a href="{% url 'dashboard_orders' %}"><b>{{ due_count }}</b>Needed in 7 days</a>
+  {% endif %}
+  {% if reviews is not None %}<a href="{% url 'dashboard_reviews' %}"><b>{{ pending_review_count }}</b>Reviews to approve</a>{% endif %}
+  {% if photo_count is not None %}<a href="{% url 'dashboard_photos' %}"><b>{{ photo_count }}</b>Photos</a>{% endif %}
+</div>
+{% if orders is not None %}
+<section class="card">
+  <div class="card__head"><h2>New orders</h2><a href="{% url 'dashboard_orders' %}">See all</a></div>
+  {% if orders %}{% include 'dashboard/_order_rows.html' %}{% else %}<p class="empty">No new orders right now.</p>{% endif %}
+</section>
+{% endif %}
+{% if reviews %}
+<section class="card">
+  <div class="card__head"><h2>Reviews waiting for you</h2><a href="{% url 'dashboard_reviews' %}">See all</a></div>
+  {% for review in reviews %}<p class="quote">{{ review.message|truncatewords:30 }}<b>{{ review.name }}{% if review.location %}, {{ review.location }}{% endif %}</b></p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

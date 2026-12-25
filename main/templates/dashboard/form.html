@@ -1,0 +1,42 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard' %}{{ section }}/"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ info.label }}</a>
+<div class="head"><h1>{{ heading }}</h1></div>
+<form method="POST" enctype="multipart/form-data" class="card form" id="editForm">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="field{% if field.field.widget.input_type == 'checkbox' %} field--check{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and field.field.widget.input_type != 'checkbox' %} <span>(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="previews" id="previews"></div>
+  <div class="actions">
+    <button class="btn" id="submitBtn">{{ submit }}</button>
+    <a class="btn btn--line" href="{% url 'dashboard' %}{{ section }}/">Cancel</a>
+  </div>
+</form>
+<script>
+  const editForm = document.getElementById('editForm');
+  const previews = document.getElementById('previews');
+  editForm.querySelectorAll('input[type=file]').forEach(input => input.addEventListener('change', () => {
+    previews.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+    previews.replaceChildren(...[...input.files].map(file => {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.alt = file.name;
+      return img;
+    }));
+  }));
+  // Uploads can take a while on mobile data, so show progress and stop double taps
+  editForm.addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    setTimeout(() => { btn.disabled = true; btn.textContent = 'Saving, please wait…'; });
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>
+{% endblock %}

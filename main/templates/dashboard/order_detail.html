@@ -1,0 +1,34 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Order from {{ order.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'dashboard_orders' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Orders</a>
+<div class="head">
+  <h1>{{ order.name }}</h1>
+  {% if order.notified %}<span class="tag tag--ok">Done</span>{% elif order.date < today %}<span class="tag tag--late">Date passed</span>{% else %}<span class="tag">New</span>{% endif %}
+</div>
+<div class="actions">
+  <a class="btn" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+  <a class="btn btn--line" href="tel:{{ order.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> Call</a>
+  {% if can.change %}
+    {% if order.notified %}{% include 'dashboard/_toggle.html' with pk=order.pk on=0 label='Move back to new' style='btn--line' %}
+    {% else %}{% include 'dashboard/_toggle.html' with pk=order.pk on=1 label='Mark as done' style='btn--line' %}{% endif %}
+  {% endif %}
+</div>
+<section class="card detail">
+  <dl>
+    <dt>What they want</dt><dd>{{ order.item }}</dd>
+    <dt>Date needed</dt><dd>{{ order.date|date:"l, j F Y" }}</dd>
+    <dt>Phone</dt><dd>{{ order.phone }}</dd>
+    <dt>Email</dt><dd>{% if order.email %}<a href="mailto:{{ order.email }}">{{ order.email }}</a>{% else %}Not given{% endif %}</dd>
+    <dt>Instructions</dt><dd>{% if order.notes %}{{ order.notes|linebreaksbr }}{% else %}None{% endif %}</dd>
+    <dt>Ordered on</dt><dd>{{ order.created_at|date:"j F Y, H:i" }}</dd>
+  </dl>
+  {% if order.reference_image %}
+  <a href="{{ order.reference_image.url }}" target="_blank" rel="noopener"><img src="{{ order.reference_image.url }}" alt="Design the customer sent"></a>
+  {% endif %}
+</section>
+<div class="actions">
+  {% if can.change %}<a class="btn btn--line" href="{% url 'dashboard_edit' 'orders' order.pk %}">Edit order</a>{% endif %}
+  {% if can.delete %}<a class="btn btn--danger" href="{% url 'dashboard_delete' 'orders' order.pk %}">Delete</a>{% endif %}
+</div>
+{% endblock %}

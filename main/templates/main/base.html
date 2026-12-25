@@ -18,12 +18,12 @@
   <meta name="apple-mobile-web-app-title" content="Yummy Bakes">
   <meta property="og:title" content="Yummy Bakes – Custom Cakes & Treats">
   <meta property="og:description" content="Delicious handcrafted cakes, cupcakes, and cookies for every occasion.">
-  <meta property="og:image" content="https://www.yummybakes.co.za/static/images/logo.png">
+  <meta property="og:image" content="https://www.yummybakes.co.za/static/images/logo-share.png">
   <meta property="og:url" content="https://www.yummybakes.co.za/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Yummy Bakes – Custom Cakes & Treats">
-  <meta name="twitter:image" content="https://www.yummybakes.co.za/static/images/share-preview.png">
+  <meta name="twitter:image" content="https://www.yummybakes.co.za/static/images/logo-share.png">
 
   {% block preload %}{% endblock %}
 
@@ -49,12 +49,8 @@
     <a href="{% url 'testimonials' %}" class="yb-nav__link">Reviews</a>
     <a href="{% url 'contact' %}" class="yb-nav__link">Contact</a>
     <a href="{% url 'faq' %}" class="yb-nav__link">FAQ</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'admin:index' %}" class="yb-nav__link">Admin</a>
-      <form method="POST" action="{% url 'logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit" class="yb-nav__link" style="background:none;border:none;cursor:pointer;">Logout</button>
-      </form>
+    {% if user.is_staff %}
+      <a href="{% url 'dashboard' %}" class="yb-nav__link">Dashboard</a>
     {% endif %}
     <a href="{% url 'order' %}" class="yb-nav__cta">Order now</a>
   </nav>
@@ -76,8 +72,8 @@
     <a href="{% url 'testimonials' %}" class="yb-mobile-menu__link">Reviews</a>
     <a href="{% url 'contact' %}" class="yb-mobile-menu__link">Contact</a>
     <a href="{% url 'faq' %}" class="yb-mobile-menu__link">FAQ</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'admin:index' %}" class="yb-mobile-menu__link">Admin</a>
+    {% if user.is_staff %}
+      <a href="{% url 'dashboard' %}" class="yb-mobile-menu__link">Dashboard</a>
     {% endif %}
     <a href="{% url 'order' %}" class="yb-mobile-menu__cta">Place an order</a>
     <button type="button" class="yb-mobile-menu__install" data-install hidden><i class="fas fa-download" aria-hidden="true"></i> Install the app</button>
@@ -150,7 +146,7 @@
   </div>
   <div class="yb-footer__bottom">
     <span class="yb-footer__copy">&copy; {{ current_year }} <span>Yummy Bakes</span>. All rights reserved.</span>
-    <span class="yb-footer__copy">Tsomo &middot; Eastern Cape &middot; South Africa{% if not user.is_authenticated %} &middot; <a href="{% url 'admin:login' %}" rel="nofollow">Staff login</a>{% endif %}</span>
+    <span class="yb-footer__copy">Tsomo &middot; Eastern Cape &middot; South Africa{% if not user.is_authenticated %} &middot; <a href="{% url 'login' %}" rel="nofollow">Staff login</a>{% endif %}</span>
   </div>
 </footer>
 

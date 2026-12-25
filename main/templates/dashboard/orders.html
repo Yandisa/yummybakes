@@ -1,0 +1,24 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>Orders</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_add' 'orders' %}">Add order</a>{% endif %}
+</div>
+<div class="tools">
+  <div class="chips">
+    <a href="?show=new"{% if show == 'new' %} aria-current="true"{% endif %}>New</a>
+    <a href="?show=done"{% if show == 'done' %} aria-current="true"{% endif %}>Done</a>
+    <a href="?show=all"{% if show == 'all' %} aria-current="true"{% endif %}>All</a>
+  </div>
+  <form class="search" role="search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Name, phone or cake" aria-label="Search orders">
+    <button class="btn btn--line">Search</button>
+  </form>
+</div>
+<section class="card">
+  {% if rows %}{% include 'dashboard/_order_rows.html' with orders=rows %}
+  {% else %}<p class="empty">{% if query %}No orders match "{{ query }}".{% elif show == 'new' %}No new orders right now.{% else %}No orders here yet.{% endif %}</p>{% endif %}
+</section>
+{% if query %}{% with '&q='|add:query|urlencode:'&=' as extra %}{% include 'dashboard/_pages.html' %}{% endwith %}
+{% else %}{% with '&show='|add:show as extra %}{% include 'dashboard/_pages.html' %}{% endwith %}{% endif %}
+{% endblock %}

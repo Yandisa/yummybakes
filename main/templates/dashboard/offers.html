@@ -1,0 +1,28 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>Offers</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_add' 'offers' %}">Add offer</a>{% endif %}
+</div>
+<p class="hint">The homepage shows one offer at a time: the newest one that is switched on.</p>
+{% for offer in rows %}
+<section class="card item">
+  {% if offer.image %}<img src="{{ offer.image.url }}" alt="" loading="lazy">{% endif %}
+  <div class="item__main">
+    <span class="tag{% if offer == live %} tag--ok{% endif %}">{% if offer == live %}On homepage now{% elif offer.is_active %}On, but a newer offer is showing{% else %}Off{% endif %}</span>
+    <h2>{{ offer.title }}</h2>
+    {% if offer.text %}<p>{{ offer.text }}</p>{% endif %}
+  </div>
+  <div class="actions">
+    {% if can.change %}
+      {% if offer.is_active %}{% include 'dashboard/_toggle.html' with pk=offer.pk on=0 label='Switch off' style='btn--line' %}
+      {% else %}{% include 'dashboard/_toggle.html' with pk=offer.pk on=1 label='Show on homepage' style='' %}{% endif %}
+      <a class="btn btn--line" href="{% url 'dashboard_edit' 'offers' offer.pk %}">Edit</a>
+    {% endif %}
+    {% if can.delete %}<a class="btn btn--danger" href="{% url 'dashboard_delete' 'offers' offer.pk %}">Delete</a>{% endif %}
+  </div>
+</section>
+{% empty %}<section class="card"><p class="empty">No offers yet. Add one for Valentine's, Mother's Day or the festive season.</p></section>
+{% endfor %}
+{% include 'dashboard/_pages.html' with extra='' %}
+{% endblock %}

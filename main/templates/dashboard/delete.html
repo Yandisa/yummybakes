@@ -1,0 +1,15 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Delete {{ info.one }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Delete this {{ info.one }}?</h1></div>
+<form method="POST" class="card">
+  {% csrf_token %}
+  <p><b>{{ object }}</b></p>
+  {% if object.image %}<img class="thumb" src="{{ object.image.url }}" alt="">{% endif %}
+  <p>You can't undo this.</p>
+  <div class="actions">
+    <button class="btn btn--danger-fill">Yes, delete it</button>
+    <a class="btn btn--line" href="{% url 'dashboard' %}{{ section }}/">Keep it</a>
+  </div>
+</form>
+{% endblock %}

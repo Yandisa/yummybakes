@@ -1,0 +1,25 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>Prices</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_add' 'prices' %}">Add price</a>{% endif %}
+</div>
+<p class="hint">Only staff can see these. They are not shown on the website.</p>
+<section class="card">
+  {% if rows %}
+  <ul class="list">
+    {% for item in rows %}
+    <li class="row">
+      <span class="row__main"><b>{{ item.name }}</b><span>{{ item.get_category_display }}</span></span>
+      <b>R{{ item.price|floatformat:"-2" }}</b>
+      <span class="links">
+        {% if can.change %}<a href="{% url 'dashboard_edit' 'prices' item.pk %}" aria-label="Edit {{ item.name }}">Edit</a>{% endif %}
+        {% if can.delete %}<a class="danger" href="{% url 'dashboard_delete' 'prices' item.pk %}" aria-label="Delete {{ item.name }}">Delete</a>{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No prices saved yet.</p>{% endif %}
+</section>
+{% include 'dashboard/_pages.html' with extra='' %}
+{% endblock %}

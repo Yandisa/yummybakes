@@ -22,6 +22,9 @@ from .spam_protection import is_rate_limited
 
 logger = logging.getLogger(__name__)
 
+# The server may not know this type, and browsers can refuse images sent without it
+mimetypes.add_type('image/webp', '.webp')
+
 
 # Order in which categories appear on the homepage
 HOME_CATEGORIES = ['wedding', 'birthday', 'kids', 'custom', 'cupcakes', 'party_packs', 'muffins', 'scones', 'balloons', 'specials']
