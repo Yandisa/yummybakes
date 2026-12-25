@@ -124,3 +124,26 @@ class Order(models.Model):
         if self.reference_image and hasattr(self.reference_image, 'file'):
             self.reference_image = compress_image(self.reference_image, max_size=(1200, 1200), quality=82)
         super().save(*args, **kwargs)
+
+
+class SeasonalOffer(models.Model):
+    """Homepage special. The newest one switched on is shown; none means no banner."""
+    title = models.CharField(max_length=80, help_text="e.g. Valentine's heart cake, R450")
+    text = models.CharField(max_length=200, blank=True)
+    image = models.ImageField(upload_to='offers/', blank=True)
+    is_active = models.BooleanField("Show on homepage", default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Seasonal Offer"
+        verbose_name_plural = "Seasonal Offers"
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        # Compress new uploads only, not every time the offer is switched on or off
+        if self.image and not self.image._committed:
+            self.image = compress_image(self.image, max_size=(1200, 1200), quality=82)
+        super().save(*args, **kwargs)

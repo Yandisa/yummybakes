@@ -13,24 +13,60 @@ from django.core.files.base import ContentFile
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
+from django.db.models import Min
 from django.core.mail import EmailMessage, EmailMultiAlternatives, send_mail
 from django.template.loader import render_to_string
 
-from .models import Testimonial, GalleryImage, MenuItem, Order
+from .models import Testimonial, GalleryImage, MenuItem, Order, SeasonalOffer
 from .forms import TestimonialForm, OrderForm, ContactForm
 from .spam_protection import is_rate_limited
 
 logger = logging.getLogger(__name__)
 
 
-def home(request):
-    featured_cakes = GalleryImage.objects.filter(is_featured=True).order_by('-uploaded_at')[:6]
-    testimonials = Testimonial.objects.filter(is_approved=True).order_by('-created_at')[:3]
+# Order in which categories appear on the homepage
+HOME_CATEGORIES = ['wedding', 'birthday', 'kids', 'custom', 'cupcakes', 'party_packs', 'muffins', 'scones', 'balloons', 'specials']
 
+
+def get_category_cards():
+    """One card per category that has a photo, using its newest photo and lowest price"""
+    cards = OrderedDict()
+    for img in GalleryImage.objects.order_by('category', '-uploaded_at'):
+        if img.category in cards:
+            cards[img.category]['item_count'] += 1
+            continue
+        cards[img.category] = {
+            'key': img.category,
+            'label': img.get_category_display(),
+            'image_url': img.image.url,
+            'item_count': 1,
+            'from_price': MenuItem.objects.filter(category=img.category).aggregate(p=Min('price'))['p'],
+        }
+    return list(cards.values())
+
+
+def home(request):
+    cards = {card['key']: card for card in get_category_cards()}
     return render(request, 'main/home.html', {
-        'featured_cakes': featured_cakes,
-        'testimonials': testimonials,
+        'category_cards': [cards[key] for key in HOME_CATEGORIES if key in cards][:4],
+        'offer': SeasonalOffer.objects.filter(is_active=True).first(),
+        'testimonials': Testimonial.objects.filter(is_approved=True).order_by('-created_at')[:3],
     })
+
+
+def manifest(request):
+    return render(request, 'pwa/manifest.webmanifest', content_type='application/manifest+json')
+
+
+def service_worker(request):
+    """Served from the site root so it can cover every page"""
+    response = render(request, 'pwa/sw.js', content_type='application/javascript')
+    response['Cache-Control'] = 'no-cache'
+    return response
+
+
+def offline(request):
+    return render(request, 'pwa/offline.html')
 
 
 def about(request):
@@ -39,28 +75,7 @@ def about(request):
 
 def menu(request):
     """Show all categories that have at least one GalleryImage — one face card per category"""
-    images = GalleryImage.objects.all().order_by('category', '-uploaded_at')
-
-    seen = set()
-    category_cards = []
-    for img in images:
-        if img.category not in seen:
-            seen.add(img.category)
-            # Get lowest price from MenuItem for this category
-            from django.db.models import Min
-            price_data = MenuItem.objects.filter(category=img.category).aggregate(min_price=Min('price'))
-            min_price = price_data['min_price']
-            category_cards.append({
-                'key': img.category,
-                'label': img.get_category_display(),
-                'image_url': img.image.url,
-                'item_count': GalleryImage.objects.filter(category=img.category).count(),
-                'from_price': min_price,
-            })
-
-    return render(request, 'main/menu.html', {
-        'category_cards': category_cards,
-    })
+    return render(request, 'main/menu.html', {'category_cards': get_category_cards()})
 
 
 def menu_category(request, category):
@@ -280,10 +295,10 @@ def contact(request):
 
 
 def handler404(request, exception):
-    return render(request, 'main/404.html', status=404)
+    return render(request, '404.html', status=404)
 
 def handler500(request):
     return render(request, 'main/500.html', status=500)
 
 def permission_denied(request, exception=None):
-    return render(request, 'main/403.html', status=403)
+    return render(request, '403.html', status=403)

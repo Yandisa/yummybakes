@@ -14,6 +14,11 @@ urlpatterns = [
     # Favicon (fixes 500 error)
     path('favicon.ico', RedirectView.as_view(url='/static/images/favicon.ico', permanent=True)),
 
+    # Installable app (PWA)
+    path('manifest.webmanifest', views.manifest, name='manifest'),
+    path('sw.js', views.service_worker, name='service_worker'),
+    path('offline/', views.offline, name='offline'),
+
     # Core Pages
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),

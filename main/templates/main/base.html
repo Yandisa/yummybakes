@@ -12,6 +12,10 @@
   <meta name="author" content="Yummy Bakes">
   <meta name="robots" content="index, follow">
   <link rel="icon" type="image/png" href="{% static 'images/favicon.ico' %}">
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-title" content="Yummy Bakes">
   <meta property="og:title" content="Yummy Bakes – Custom Cakes & Treats">
   <meta property="og:description" content="Delicious handcrafted cakes, cupcakes, and cookies for every occasion.">
   <meta property="og:image" content="https://www.yummybakes.co.za/static/images/logo.png">
@@ -25,7 +29,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Parisienne&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_css %}{% endblock %}
@@ -34,36 +38,25 @@
 
 <!-- NAV -->
 <header class="yb-nav" id="yb-nav">
-  <div class="yb-nav__brand">
-    <img src="{% static 'images/logo.png' %}" alt="Yummy Bakes" class="yb-nav__logo">
-    <span class="yb-nav__name">Yummy Bakes</span>
-  </div>
+  <a href="{% url 'home' %}" class="yb-nav__brand">
+    <img src="{% static 'images/logo-full.webp' %}" alt="Yummy Bakes by Xola, home" class="yb-nav__logo" width="480" height="400">
+  </a>
   <nav class="yb-nav__links">
     <a href="{% url 'home' %}" class="yb-nav__link">Home</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'menu' %}" class="yb-nav__link">Menu</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'gallery' %}" class="yb-nav__link">Gallery</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'about' %}" class="yb-nav__link">About</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'testimonials' %}" class="yb-nav__link">Reviews</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'contact' %}" class="yb-nav__link">Contact</a>
-    <div class="yb-nav__sep"></div>
     <a href="{% url 'faq' %}" class="yb-nav__link">FAQ</a>
     {% if user.is_authenticated %}
-      <div class="yb-nav__sep"></div>
       <a href="{% url 'admin:index' %}" class="yb-nav__link">Admin</a>
       <form method="POST" action="{% url 'logout' %}" style="display:inline;">
         {% csrf_token %}
         <button type="submit" class="yb-nav__link" style="background:none;border:none;cursor:pointer;">Logout</button>
       </form>
-    {% else %}
-      <div class="yb-nav__sep"></div>
-      <a href="/admin/login/" class="yb-nav__link">Login</a>
     {% endif %}
-    <a href="{% url 'order' %}" class="yb-nav__cta">Order Now</a>
+    <a href="{% url 'order' %}" class="yb-nav__cta">Order now</a>
   </nav>
   <button class="yb-nav__burger" id="navBurger" aria-label="Open menu">
     <span></span><span></span><span></span>
@@ -85,16 +78,15 @@
     <a href="{% url 'faq' %}" class="yb-mobile-menu__link">FAQ</a>
     {% if user.is_authenticated %}
       <a href="{% url 'admin:index' %}" class="yb-mobile-menu__link">Admin</a>
-    {% else %}
-      <a href="/admin/login/" class="yb-mobile-menu__link">Login</a>
     {% endif %}
-    <a href="{% url 'order' %}" class="yb-mobile-menu__cta">Place an Order</a>
+    <a href="{% url 'order' %}" class="yb-mobile-menu__cta">Place an order</a>
+    <button type="button" class="yb-mobile-menu__install" data-install hidden><i class="fas fa-download" aria-hidden="true"></i> Install the app</button>
   </nav>
 </div>
 
 <!-- MESSAGES -->
 {% if messages %}
-<div class="yb-messages" style="padding-top:82px;">
+<div class="yb-messages" style="padding-top:calc(var(--nav-h) + 1rem);">
   {% for message in messages %}
     <div class="yb-alert yb-alert--{{ message.tags }}">{{ message }}</div>
   {% endfor %}
@@ -110,8 +102,7 @@
 
     <div>
       <div class="yb-footer__logo-wrap">
-        <img src="{% static 'images/logo.png' %}" alt="Yummy Bakes" class="yb-footer__logo">
-        <span class="yb-footer__brand">Yummy Bakes</span>
+        <img src="{% static 'images/logo-full.webp' %}" alt="Yummy Bakes by Xola" class="yb-footer__logo" width="480" height="400" loading="lazy">
       </div>
       <p class="yb-footer__tagline">Handcrafted with love in Tsomo, Eastern Cape, South Africa.</p>
     </div>
@@ -126,6 +117,7 @@
         <a href="{% url 'testimonials' %}">Testimonials</a>
         <a href="{% url 'faq' %}">FAQ</a>
         <a href="{% url 'contact' %}">Contact</a>
+        <button type="button" data-install hidden>Install the app</button>
       </div>
     </div>
 
@@ -158,7 +150,7 @@
   </div>
   <div class="yb-footer__bottom">
     <span class="yb-footer__copy">&copy; {{ current_year }} <span>Yummy Bakes</span>. All rights reserved.</span>
-    <span class="yb-footer__copy">Tsomo &middot; Eastern Cape &middot; South Africa</span>
+    <span class="yb-footer__copy">Tsomo &middot; Eastern Cape &middot; South Africa{% if not user.is_authenticated %} &middot; <a href="{% url 'admin:login' %}" rel="nofollow">Staff login</a>{% endif %}</span>
   </div>
 </footer>
 
@@ -168,6 +160,26 @@
   <i class="fab fa-whatsapp"></i>
 </a>
 
+<!-- INSTALL APP POP-UP (opened by static/js/pwa.js) -->
+<div class="yb-install" id="installPopup" role="dialog" aria-labelledby="installTitle" data-auto="{% block install_auto %}true{% endblock %}" hidden>
+  <button type="button" class="yb-install__close" data-install-close aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+  <img src="{% static 'images/icon-192.png' %}" alt="" class="yb-install__icon" width="72" height="72" loading="lazy">
+  <div class="yb-install__body">
+    <strong id="installTitle">Get the Yummy Bakes app</strong>
+    <p id="installIntro">Add it to your phone or computer to browse cakes and order faster. No app store needed.</p>
+    <ol id="installIos" hidden>
+      <li>Tap <strong>Share</strong> <i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i> in your browser</li>
+      <li>Choose <strong>Add to Home Screen</strong></li>
+      <li>Tap <strong>Add</strong></li>
+    </ol>
+  </div>
+  <div class="yb-install__actions">
+    <button type="button" class="yb-btn yb-btn--fill" id="installConfirm">Install</button>
+    <button type="button" class="yb-btn yb-btn--ghost" data-install-close>Not now</button>
+  </div>
+</div>
+
+<script src="{% static 'js/pwa.js' %}" defer></script>
 <script>
   // Navbar scroll
   const nav = document.getElementById('yb-nav');

@@ -1,0 +1,22 @@
+{% load static %}{
+  "id": "/",
+  "name": "Yummy Bakes by Xola",
+  "short_name": "Yummy Bakes",
+  "description": "Custom cakes, cupcakes and party treats, handcrafted in Tsomo.",
+  "lang": "en-ZA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": ["food", "shopping"],
+  "icons": [
+    {"src": "{% static 'images/icon-192.png' %}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'images/icon-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'images/icon-maskable-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Place an order", "url": "{% url 'order' %}"},
+    {"name": "View menu", "url": "{% url 'menu' %}"}
+  ]
+}

@@ -1,166 +1,98 @@
 {% extends 'main/base.html' %}
-{% load static dict_extras %}
+{% load static %}
 
 {% block title %}Yummy Bakes – Handcrafted Cakes & Treats, Tsomo{% endblock %}
 
 {% block preload %}
-<link rel="preload" as="image" href="{% static 'images/main.jpg' %}" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high"
+      imagesrcset="{% static 'images/hero-cake-640.webp' %} 640w, {% static 'images/hero-cake.webp' %} 1202w"
+      imagesizes="(max-width: 900px) 440px, 640px">
 {% endblock %}
 
 {% block content %}
 
-<!-- HERO -->
-<section class="yb-hero">
-  <div class="yb-hero__left">
-    <div class="yb-hero__overline">
-      <div class="yb-hero__overline-line"></div>
-      <span>Tsomo &middot; Eastern Cape &middot; South Africa</span>
-    </div>
-    <h1 class="yb-hero__title">
-      Baked for<br>
-      <em>Moments</em><br>
-      That Matter
-    </h1>
-    <p class="yb-hero__sub">Custom cakes, cupcakes and party treats &mdash; handcrafted with love for birthdays, weddings and every sweet occasion worth celebrating.</p>
-    <div class="yb-hero__actions">
-      <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an Order</a>
-      <a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View Menu</a>
-    </div>
-  </div>
-  <div class="yb-hero__right">
-    <img
-      src="{% static 'images/main.png' %}"
-      alt="Beautiful custom cake by Yummy Bakes"
-      class="yb-hero__img"
-      fetchpriority="high"
-      decoding="async"
-      width="800"
-      height="1000"
-    >
-    <div class="yb-hero__badge">
-      <span class="yb-hero__badge-num">500+</span>
-      <span class="yb-hero__badge-label">Cakes Delivered</span>
+<!-- COVER -->
+<section class="yb-cover">
+  <img
+    src="{% static 'images/hero-cake.webp' %}"
+    srcset="{% static 'images/hero-cake-640.webp' %} 640w, {% static 'images/hero-cake.webp' %} 1202w"
+    sizes="(max-width: 900px) 440px, 640px"
+    alt="Tiered traditional wedding cake with rondavels, clay pots and sunflowers, made by Yummy Bakes"
+    class="yb-cover__cake" width="1202" height="1412" fetchpriority="high" decoding="async">
+  <div class="yb-cover__inner">
+    <div class="yb-cover__copy">
+      <span class="yb-script">It&rsquo;s where the journey begins</span>
+      <h1 class="yb-cover__title">Baked for <em>moments</em> that matter</h1>
+      <p class="yb-cover__sub">Custom cakes, cupcakes and party treats, handcrafted with love in Tsomo for birthdays, weddings and every sweet occasion.</p>
+      <div class="yb-cover__actions">
+        <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an order</a>
+        <a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View menu</a>
+      </div>
+      <div class="yb-cover__facts">
+        <span><i class="fas fa-cake-candles" aria-hidden="true"></i>500+ cakes delivered</span>
+        <span><i class="fas fa-location-dot" aria-hidden="true"></i>Tsomo, Eastern Cape</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- TICKER -->
-<div class="yb-ticker" aria-hidden="true">
-  <div class="yb-ticker__inner">
-    {% for item in "Custom Cakes,Birthday Cakes,Wedding Cakes,Cupcakes,Balloon Garlands,Party Packs,Muffins,Scones,Kids Cakes,Local Delivery,Custom Cakes,Birthday Cakes,Wedding Cakes,Cupcakes,Balloon Garlands,Party Packs,Muffins,Scones,Kids Cakes,Local Delivery"|split:"," %}
-      <span class="yb-ticker__item">{{ item }}<span class="yb-ticker__dot"></span></span>
-    {% endfor %}
-  </div>
-</div>
-
-<!-- STATS -->
-<div class="yb-stats">
-  <div class="yb-stat reveal">
-    <span class="yb-stat__num">500+</span>
-    <span class="yb-stat__label">Cakes Delivered</span>
-  </div>
-  <div class="yb-stat reveal">
-    <span class="yb-stat__num">5.0</span>
-    <span class="yb-stat__label">Customer Rating</span>
-  </div>
-  <div class="yb-stat reveal">
-    <span class="yb-stat__num">10+</span>
-    <span class="yb-stat__label">Cake Categories</span>
-  </div>
-  <div class="yb-stat reveal">
-    <span class="yb-stat__num">100%</span>
-    <span class="yb-stat__label">Handcrafted</span>
-  </div>
-</div>
-
-<!-- FEATURED CREATIONS -->
-{% if featured_cakes %}
+<!-- CATEGORIES -->
+{% if category_cards %}
 <section class="yb-section yb-section--cream">
   <div class="yb-section__inner">
-    <div class="yb-sec-header-row reveal">
-      <div>
-        <span class="yb-kicker">Fresh from the Kitchen</span>
-        <h2 class="yb-section-title">Featured Creations</h2>
-      </div>
-      <a href="{% url 'gallery' %}" class="yb-sec-link">View Gallery</a>
+    <div class="yb-heading reveal">
+      <span class="yb-script">What are we celebrating?</span>
+      <h2>Find your cake</h2>
     </div>
-    <div class="yb-cards">
-      {% for cake in featured_cakes %}
-      <div class="yb-card reveal" onclick="openLightbox('{{ cake.image.url|escapejs }}','{{ cake.title|escapejs }}')">
-        <div class="yb-card__img">
-          <img
-            src="{{ cake.image.url }}"
-            alt="{{ cake.title }}"
-            loading="lazy"
-            decoding="async"
-            width="400"
-            height="533"
-          >
-        </div>
-        <div class="yb-card__body">
-          <span class="yb-card__num">0{{ forloop.counter }}</span>
-          <p class="yb-card__name">{{ cake.title }}</p>
-        </div>
-      </div>
+    <div class="yb-cats">
+      {% for cat in category_cards %}
+      <a href="{% url 'menu_category' cat.key %}" class="yb-cat reveal">
+        <span class="yb-cat__img"><img src="{{ cat.image_url }}" alt="" loading="lazy" decoding="async"></span>
+        <span class="yb-cat__name">{{ cat.label }}</span>
+        <span class="yb-cat__price">{% if cat.from_price %}From R{{ cat.from_price|floatformat:"-2" }}{% else %}Ask for a quote{% endif %}</span>
+        <span class="yb-cat__link">See designs</span>
+      </a>
       {% endfor %}
+    </div>
+    <div class="yb-center reveal"><a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View full menu</a></div>
+  </div>
+</section>
+{% endif %}
+
+<!-- SEASONAL OFFER: shows only when one is switched on in the admin -->
+{% if offer %}
+<section class="yb-section yb-section--cream yb-offer-wrap">
+  <div class="yb-section__inner">
+    <div class="yb-offer{% if not offer.image %} yb-offer--plain{% endif %} reveal">
+      <div class="yb-offer__text">
+        <span class="yb-script">Seasonal special</span>
+        <h2>{{ offer.title }}</h2>
+        {% if offer.text %}<p>{{ offer.text }}</p>{% endif %}
+        <a href="{% url 'order' %}?item={{ offer.title|urlencode }}" class="yb-btn yb-btn--white">Order this special</a>
+      </div>
+      {% if offer.image %}<img src="{{ offer.image.url }}" alt="{{ offer.title }}" loading="lazy" decoding="async">{% endif %}
     </div>
   </div>
 </section>
 {% endif %}
 
-<!-- WHY US -->
-<section class="yb-section yb-section--cream-d">
-  <div class="yb-section__inner">
-    <div style="text-align:center;margin-bottom:3rem;" class="reveal">
-      <span class="yb-kicker yb-kicker--center">Why Choose Us</span>
-      <h2 class="yb-section-title">The Yummy Bakes Difference</h2>
-      <p class="yb-section-sub" style="margin:0.75rem auto 0;text-align:center;">Every order is treated like the most important one we have ever received.</p>
-    </div>
-    <div class="yb-srv-grid">
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">01</span>
-        <p class="yb-srv__title">Made with Love</p>
-        <p class="yb-srv__text">Every bake handcrafted from scratch using quality ingredients and genuine passion for the craft.</p>
-      </div>
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">02</span>
-        <p class="yb-srv__title">Custom Designs</p>
-        <p class="yb-srv__text">Your vision, our hands. We bring your ideas to life with precision and creativity on every order.</p>
-      </div>
-      <div class="yb-srv reveal">
-        <span class="yb-srv__num">03</span>
-        <p class="yb-srv__title">Local Delivery</p>
-        <p class="yb-srv__text">We deliver across Tsomo, Cofimvaba, Ngcobo, Ngqamakhwe and surrounding areas. Contact us to confirm.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TESTIMONIALS -->
+<!-- REVIEWS -->
 {% if testimonials %}
-<section class="yb-section yb-section--ink">
+<section class="yb-section yb-section--cream">
   <div class="yb-section__inner">
-    <div style="text-align:center;margin-bottom:3rem;" class="reveal">
-      <span class="yb-kicker yb-kicker--center yb-kicker--sand">Happy Customers</span>
-      <h2 class="yb-section-title yb-section-title--light">What People Are Saying</h2>
+    <div class="yb-heading reveal">
+      <span class="yb-script">Happy customers</span>
+      <h2>What people are saying</h2>
     </div>
-    <div class="yb-testi-grid">
+    <div class="yb-reviews">
       {% for t in testimonials %}
-      <div class="yb-testi reveal">
-        <div class="yb-testi__stars">
-          <div class="yb-testi__star"></div><div class="yb-testi__star"></div>
-          <div class="yb-testi__star"></div><div class="yb-testi__star"></div>
-          <div class="yb-testi__star"></div>
-        </div>
-        <p class="yb-testi__quote">{{ t.message }}</p>
-        <div class="yb-testi__rule"></div>
-        <span class="yb-testi__name">{{ t.name }}{% if t.location %} &mdash; {{ t.location }}{% endif %}</span>
-      </div>
+      <blockquote class="yb-review reveal">
+        <p>{{ t.message|truncatewords:40 }}</p>
+        <footer>{{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</footer>
+      </blockquote>
       {% endfor %}
     </div>
-    <div style="text-align:center;margin-top:3rem;" class="reveal">
-      <a href="{% url 'testimonials' %}" class="yb-btn yb-btn--outline-terra">Read All Reviews</a>
-    </div>
+    <div class="yb-center reveal"><a href="{% url 'testimonials' %}" class="yb-btn yb-btn--ghost">Read all reviews</a></div>
   </div>
 </section>
 {% endif %}
@@ -168,47 +100,11 @@
 <!-- CTA -->
 <section class="yb-cta">
   <div class="reveal">
-    <span class="yb-cta__kicker">Ready to Celebrate?</span>
-    <h2 class="yb-cta__title">Order Something Beautiful</h2>
-    <p class="yb-cta__sub">Tell us your vision and we will handle the rest. Custom orders always welcome.</p>
-    <a href="{% url 'order' %}" class="yb-btn yb-btn--white">Start Your Order</a>
+    <span class="yb-script">Ready to celebrate?</span>
+    <h2 class="yb-cta__title">Order something beautiful</h2>
+    <p class="yb-cta__sub">Tell us your vision and we will handle the rest.</p>
+    <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Start your order</a>
   </div>
 </section>
 
-<!-- LIGHTBOX -->
-<div class="yb-lightbox" id="lightbox">
-  <button class="yb-lightbox__close" id="lightboxClose" aria-label="Close"><i class="fas fa-times"></i></button>
-  <img class="yb-lightbox__img" id="lightboxImg" src="" alt="">
-  <p class="yb-lightbox__title" id="lightboxTitle"></p>
-</div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  function openLightbox(src, title) {
-    document.getElementById('lightboxImg').src = src;
-    document.getElementById('lightboxTitle').textContent = title;
-    document.getElementById('lightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-  document.getElementById('lightboxClose').addEventListener('click', () => {
-    document.getElementById('lightbox').classList.remove('open');
-    document.body.style.overflow = '';
-    document.getElementById('lightboxImg').src = '';
-  });
-  document.getElementById('lightbox').addEventListener('click', function(e) {
-    if (e.target === this) {
-      this.classList.remove('open');
-      document.body.style.overflow = '';
-      document.getElementById('lightboxImg').src = '';
-    }
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      document.getElementById('lightbox').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  });
-</script>
 {% endblock %}

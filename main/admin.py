@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Testimonial, GalleryImage, MenuItem, Order
+from .models import Testimonial, GalleryImage, MenuItem, Order, SeasonalOffer
 
 @admin.register(Testimonial)
 class TestimonialAdmin(admin.ModelAdmin):
@@ -61,3 +61,9 @@ class OrderAdmin(admin.ModelAdmin):
             return format_html('<img src="{}" style="max-height: 200px;" />', obj.reference_image.url)
         return "(No image)"
     image_preview.short_description = "Uploaded Image Preview"
+
+
+@admin.register(SeasonalOffer)
+class SeasonalOfferAdmin(admin.ModelAdmin):
+    list_display = ('title', 'is_active', 'created_at')
+    list_editable = ('is_active',)
