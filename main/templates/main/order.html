@@ -14,7 +14,7 @@
 
   <div class="yb-form-note">
     <strong>How it works</strong>
-    After submitting, we will confirm availability, pricing and payment details. A 50% deposit is required to secure your booking.
+    {{ site.order_note|linebreaksbr }}
   </div>
 
   {% if selected_image_url %}
@@ -105,7 +105,7 @@
 
   <p style="text-align:center;color:var(--soft);font-size:0.875rem;margin-top:1.5rem;">
     Prefer WhatsApp?
-    <a href="https://wa.me/27849523821" target="_blank" style="color:var(--terra);font-weight:600;">Chat with us directly</a>
+    <a href="https://wa.me/{{ site.phone_digits }}" target="_blank" style="color:var(--terra);font-weight:600;">Chat with us directly</a>
   </p>
 </div>
 

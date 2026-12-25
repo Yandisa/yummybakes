@@ -11,12 +11,11 @@
 
 <section class="yb-section yb-section--cream">
   <div class="yb-section__inner yb-about">
-    <img src="{% static 'images/xola_about.webp' %}" alt="Xola, founder of Yummy Bakes" class="yb-about__img reveal" loading="lazy" decoding="async">
+    <img src="{% if site.about_photo %}{{ site.about_photo.url }}{% else %}{% static 'images/xola_about.webp' %}{% endif %}" alt="Xola, founder of Yummy Bakes" class="yb-about__img reveal" loading="lazy" decoding="async">
     <div class="reveal">
-      <h2>Meet Xola, the baker behind Yummy Bakes</h2>
-      <p>What began as a humble kitchen passion has grown into a love for creating joyful, unforgettable bakes. Founded by <strong>Xola</strong>, a self-taught baker with an eye for detail and a deep love for celebration.</p>
-      <p>From elegant wedding cakes to playful birthday treats, we are proud to be part of your sweetest moments, one slice at a time.</p>
-      <p class="yb-script yb-about__quote">&ldquo;Every bake tells a story, and yours starts here.&rdquo;</p>
+      <h2>{{ site.about_heading }}</h2>
+      {{ site.about_text|linebreaks }}
+      {% if site.about_quote %}<p class="yb-script yb-about__quote">&ldquo;{{ site.about_quote }}&rdquo;</p>{% endif %}
       <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an order</a>
     </div>
   </div>
@@ -42,7 +41,7 @@
       <div class="yb-info reveal">
         <i class="fas fa-truck" aria-hidden="true"></i>
         <h3>Local delivery</h3>
-        <p>Delivery available across Tsomo, Cofimvaba, Ngcobo, Ngqamakhwe and surrounding areas.</p>
+        <p>{{ site.delivery }}</p>
       </div>
     </div>
   </div>

@@ -1,10 +1,12 @@
-"""Private staff dashboard: orders, photos, reviews, offers and the price list."""
-import re
+"""Private staff dashboard: everything the owner needs to run the shop and edit the website."""
 from datetime import timedelta
 from functools import wraps
 
 from django import forms
 from django.contrib import messages
+from django.contrib.auth import password_validation, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.models import Permission, User
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -16,7 +18,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .models import GalleryImage, MenuItem, Order, SeasonalOffer, Testimonial
+from .models import (
+    FAQ, Category, GalleryImage, MenuItem, Order, SeasonalOffer, SiteContent, Testimonial, category_choices, phone_digits,
+)
 
 # "image/*" would let iPhones send HEIC files; naming the types makes them send JPEG
 PHOTO_TYPES = 'image/jpeg,image/png,image/webp'
@@ -56,7 +60,7 @@ class MultiplePhotoField(forms.ImageField):
 
 class UploadForm(forms.Form):
     photos = MultiplePhotoField(label='Photos', help_text=f'You can choose up to {MAX_PHOTOS} at once.')
-    category = forms.ChoiceField(choices=GalleryImage.CATEGORY_CHOICES)
+    category = forms.ChoiceField(choices=category_choices)
     title = forms.CharField(label='Name', max_length=100, required=False,
                             help_text='Customers see this name. Leave it blank to use the category name.')
 
@@ -74,6 +78,8 @@ class OrderForm(forms.ModelForm):
 
 
 class PhotoForm(forms.ModelForm):
+    category = forms.ChoiceField(choices=category_choices)
+
     class Meta:
         model = GalleryImage
         fields = ['title', 'category', 'image']
@@ -98,6 +104,8 @@ class OfferForm(forms.ModelForm):
 
 
 class PriceForm(forms.ModelForm):
+    category = forms.ChoiceField(choices=category_choices)
+
     class Meta:
         model = MenuItem
         fields = ['name', 'category', 'price', 'description', 'image']
@@ -105,21 +113,156 @@ class PriceForm(forms.ModelForm):
         widgets = {'image': PhotoInput, 'description': forms.Textarea(attrs={'rows': 3})}
 
 
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ['name', 'cover', 'is_visible']
+        labels = {'cover': 'Cover photo'}
+        help_texts = {'cover': 'Leave empty to use the newest photo.',
+                      'is_visible': 'A category appears once it has at least one photo.'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields['cover'].queryset = GalleryImage.objects.filter(category=self.instance.key)
+            self.fields['cover'].empty_label = 'Newest photo'
+        else:
+            del self.fields['cover']
+
+
+class FAQForm(forms.ModelForm):
+    class Meta:
+        model = FAQ
+        fields = ['question', 'answer']
+        widgets = {'answer': forms.Textarea(attrs={'rows': 5})}
+
+
+class SiteForm(forms.ModelForm):
+    GROUPS = [
+        ('Homepage cover', ['tagline', 'headline', 'highlight', 'intro', 'fact', 'place', 'cover_photo']),
+        ('About page', ['about_heading', 'about_text', 'about_quote', 'about_photo', 'delivery']),
+        ('Contact details', ['phone', 'email', 'instagram', 'facebook', 'tiktok']),
+        ('Orders and footer', ['order_note', 'footer_text']),
+    ]
+
+    class Meta:
+        model = SiteContent
+        exclude = []
+        widgets = {'cover_photo': PhotoInput, 'about_photo': PhotoInput, 'intro': forms.Textarea(attrs={'rows': 3}),
+                   'about_text': forms.Textarea(attrs={'rows': 8}), 'delivery': forms.Textarea(attrs={'rows': 3}),
+                   'order_note': forms.Textarea(attrs={'rows': 3})}
+        help_texts = {
+            'highlight': 'Must match a word in the headline exactly.',
+            'cover_photo': 'Leave empty to keep the current cake. A wide photo with the cake on the right works best.',
+            'about_photo': 'Leave empty to keep the current photo.',
+            'about_text': 'Leave an empty line to start a new paragraph.',
+            'email': 'New orders and messages are sent here.',
+        }
+
+    def clean_phone(self):
+        phone = self.cleaned_data['phone']
+        if len(phone_digits(phone)) < 9:
+            raise forms.ValidationError('Please enter the full phone number.')
+        return phone
+
+    def clean(self):
+        data = super().clean()
+        if data.get('highlight') and data['highlight'] not in data.get('headline', ''):
+            self.add_error('highlight', 'This word is not in the headline.')
+        return data
+
+    def groups(self):
+        return [(title, [self[name] for name in names]) for title, names in self.GROUPS]
+
+
+class StaffForm(forms.ModelForm):
+    OWNER, HELPER = 'owner', 'helper'
+    role = forms.ChoiceField(choices=[(HELPER, 'Helper: only the sections ticked below'), (OWNER, 'Owner: everything, including staff logins')])
+    sections = forms.MultipleChoiceField(label='What a helper can manage', required=False, widget=forms.CheckboxSelectMultiple)
+    password = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}), strip=False)
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'username', 'password', 'role', 'sections', 'is_active']
+        labels = {'first_name': 'Name', 'is_active': 'Can log in'}
+        help_texts = {'username': 'They log in with this. Letters and numbers, no spaces.', 'is_active': ''}
+
+    def __init__(self, *args, editor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.editor = editor
+        self.fields['sections'].choices = [(k, label) for k, (label, _) in HELPER_SECTIONS.items()]
+        if self.instance.pk:
+            self.fields['password'].required = False
+            self.fields['password'].label = 'New password'
+            self.fields['password'].help_text = 'Leave empty to keep the current one.'
+            self.initial.pop('password', None)
+            self.initial['role'] = self.OWNER if self.instance.is_superuser else self.HELPER
+            # Read the ticks directly: has_perm() says no to everything for someone who can't log in
+            held = set(self.instance.user_permissions.filter(content_type__app_label='main').values_list('codename', flat=True))
+            self.initial['sections'] = [k for k, (_, model) in HELPER_SECTIONS.items() if f'change_{model._meta.model_name}' in held]
+
+    def clean(self):
+        data = super().clean()
+        if data.get('password'):
+            try:
+                password_validation.validate_password(data['password'], self.instance)
+            except forms.ValidationError as error:
+                self.add_error('password', error)
+        if self.instance == self.editor and (data.get('role') != self.OWNER or not data.get('is_active')):
+            raise forms.ValidationError("You can't remove your own access. Ask another owner to do it.")
+        if data.get('role') == self.HELPER and not data.get('sections'):
+            self.add_error('sections', 'Tick at least one section.')
+        return data
+
+    def save(self, commit=True):
+        # An empty password box means "no change", so put the stored one back
+        password = self.cleaned_data['password']
+        if password:
+            self.instance.set_password(password)
+        else:
+            self.instance.password = User.objects.values_list('password', flat=True).get(pk=self.instance.pk)
+        self.instance.is_staff = True
+        self.instance.is_superuser = self.cleaned_data['role'] == self.OWNER
+        user = super().save()
+        models = [HELPER_SECTIONS[k][1]._meta.model_name for k in self.cleaned_data['sections']]
+        user.user_permissions.remove(*user.user_permissions.filter(content_type__app_label='main'))
+        user.user_permissions.add(*Permission.objects.filter(content_type__app_label='main', content_type__model__in=models))
+        return user
+
+
 # "toggle" is the yes/no field that the one-tap buttons switch
 SECTIONS = {
     'orders': {'label': 'Orders', 'one': 'order', 'icon': 'fa-receipt', 'model': Order, 'form': OrderForm, 'toggle': 'notified'},
     'photos': {'label': 'Photos', 'one': 'photo', 'icon': 'fa-images', 'model': GalleryImage, 'form': PhotoForm},
+    'categories': {'label': 'Categories', 'one': 'category', 'icon': 'fa-layer-group', 'model': Category, 'form': CategoryForm, 'toggle': 'is_visible', 'sortable': True},
     'reviews': {'label': 'Reviews', 'one': 'review', 'icon': 'fa-star', 'model': Testimonial, 'form': ReviewForm, 'toggle': 'is_approved'},
     'offers': {'label': 'Offers', 'one': 'offer', 'icon': 'fa-tag', 'model': SeasonalOffer, 'form': OfferForm, 'toggle': 'is_active'},
+    'faqs': {'label': 'FAQs', 'one': 'question', 'icon': 'fa-circle-question', 'model': FAQ, 'form': FAQForm, 'sortable': True},
     'prices': {'label': 'Prices', 'one': 'price', 'icon': 'fa-coins', 'model': MenuItem, 'form': PriceForm},
 }
 
 
+# What an owner can tick for a helper
+HELPER_SECTIONS = {**{k: (s['label'], s['model']) for k, s in SECTIONS.items()}, 'website': ('Website wording and photos', SiteContent)}
+
+
+def permission(model, action):
+    return f'main.{action}_{model._meta.model_name}'
+
+
 def allowed(user, section, action='view'):
-    return user.has_perm(f"main.{action}_{SECTIONS[section]['model']._meta.model_name}")
+    return user.has_perm(permission(SECTIONS[section]['model'], action))
 
 
-def staff_only(section=None, action='view'):
+def can_edit_website(user):
+    return user.has_perm(permission(SiteContent, 'change'))
+
+
+def is_owner(user):
+    return user.is_superuser
+
+
+def staff_only(section=None, action='view', test=None):
     """Staff login required, and the same per-section permissions as Django admin."""
     def decorator(view):
         @never_cache
@@ -128,6 +271,8 @@ def staff_only(section=None, action='view'):
             if not request.user.is_authenticated:
                 return redirect_to_login(request.get_full_path())
             if not request.user.is_staff:
+                raise PermissionDenied
+            if test and not test(request.user):
                 raise PermissionDenied
             name = section or kwargs.get('section')
             if name:
@@ -140,11 +285,24 @@ def staff_only(section=None, action='view'):
     return decorator
 
 
+def menu_items(user):
+    items = [{'key': k, 'label': s['label'], 'icon': s['icon']} for k, s in SECTIONS.items() if allowed(user, k)]
+    if can_edit_website(user):
+        items.append({'key': 'website', 'label': 'Website', 'icon': 'fa-pen-to-square'})
+    if is_owner(user):
+        items.append({'key': 'staff', 'label': 'Staff', 'icon': 'fa-users'})
+    # Phones have room for the first three; the rest sit behind "More"
+    for i, item in enumerate(items):
+        item['extra'] = i >= 3
+    return items
+
+
 def page(request, template, section, **context):
+    context.setdefault('back_label', '')
     context.update({
         'section': section,
         'info': SECTIONS.get(section),
-        'nav': [dict(key=k, label=s['label'], icon=s['icon']) for k, s in SECTIONS.items() if allowed(request.user, k)],
+        'nav': menu_items(request.user),
         'new_order_count': Order.objects.filter(notified=False).count() if allowed(request.user, 'orders') else 0,
         'pending_review_count': Testimonial.objects.filter(is_approved=False).count() if allowed(request.user, 'reviews') else 0,
         'can': {a: allowed(request.user, section, a) for a in ('add', 'change', 'delete')} if section in SECTIONS else {},
@@ -162,9 +320,11 @@ def upcoming_first(queryset):
     return queryset.annotate(passed=passed).order_by('passed', 'date')
 
 
-def whatsapp_number(phone):
-    digits = re.sub(r'\D', '', phone)
-    return '27' + digits[1:] if len(digits) == 10 and digits.startswith('0') else digits
+def with_category_names(rows):
+    names = dict(category_choices())
+    for row in rows:
+        row.category_name = names.get(row.category, row.category)
+    return rows
 
 
 @staff_only()
@@ -203,20 +363,20 @@ def orders(request):
 @staff_only('orders')
 def order_detail(request, pk):
     order = get_object_or_404(Order, pk=pk)
-    return page(request, 'order_detail', 'orders', order=order, whatsapp=whatsapp_number(order.phone), today=timezone.localdate())
+    return page(request, 'order_detail', 'orders', order=order, whatsapp=phone_digits(order.phone), today=timezone.localdate())
 
 
 @staff_only('photos')
 def photos(request):
     counts = {r['category']: r['n'] for r in GalleryImage.objects.order_by().values('category').annotate(n=Count('id'))}
-    categories = [{'key': k, 'label': label, 'count': counts.get(k, 0)} for k, label in GalleryImage.CATEGORY_CHOICES]
+    categories = [{'key': k, 'label': label, 'count': counts.get(k, 0)} for k, label in category_choices()]
     current = request.GET.get('category', '')
     rows = GalleryImage.objects.all()
-    if current in dict(GalleryImage.CATEGORY_CHOICES):
+    if current in dict(category_choices()):
         rows = rows.filter(category=current)
     else:
         current = ''
-    return page(request, 'photos', 'photos', rows=paginate(request, rows), categories=categories, current=current, total=sum(counts.values()))
+    return page(request, 'photos', 'photos', rows=with_category_names(paginate(request, rows)), categories=categories, current=current, total=sum(counts.values()))
 
 
 @staff_only('photos', 'add')
@@ -224,7 +384,7 @@ def upload(request):
     form = UploadForm(request.POST or None, request.FILES or None, initial={'category': request.GET.get('category')})
     if request.method == 'POST' and form.is_valid():
         category = form.cleaned_data['category']
-        title = form.cleaned_data['title'] or dict(GalleryImage.CATEGORY_CHOICES)[category]
+        title = form.cleaned_data['title'] or dict(category_choices())[category]
         files = form.cleaned_data['photos']
         for f in files:
             GalleryImage.objects.create(title=title, category=category, image=f)
@@ -247,7 +407,64 @@ def offers(request):
 
 @staff_only('prices')
 def prices(request):
-    return page(request, 'prices', 'prices', rows=paginate(request, MenuItem.objects.order_by('category', 'name')))
+    return page(request, 'prices', 'prices', rows=with_category_names(paginate(request, MenuItem.objects.order_by('category', 'name'))))
+
+
+@staff_only('categories')
+def categories(request):
+    counts = {r['category']: r['n'] for r in GalleryImage.objects.order_by().values('category').annotate(n=Count('id'))}
+    rows = list(Category.objects.all())
+    for row in rows:
+        row.photos = counts.get(row.key, 0)
+    return page(request, 'categories', 'categories', rows=rows)
+
+
+@staff_only('faqs')
+def faqs(request):
+    return page(request, 'faqs', 'faqs', rows=FAQ.objects.all())
+
+
+@staff_only(test=can_edit_website)
+def website(request):
+    form = SiteForm(request.POST or None, request.FILES or None, instance=SiteContent.load())
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Website updated.')
+        return redirect('dashboard_website')
+    return page(request, 'website', 'website', form=form)
+
+
+@staff_only(test=is_owner)
+def staff(request):
+    return page(request, 'staff', 'staff', rows=User.objects.filter(is_staff=True).order_by('-is_superuser', 'username'))
+
+
+@staff_only(test=is_owner)
+def staff_form(request, pk=None):
+    person = get_object_or_404(User, pk=pk, is_staff=True) if pk else None
+    form = StaffForm(request.POST or None, instance=person, editor=request.user)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        if user == request.user:
+            update_session_auth_hash(request, user)
+        messages.success(request, f'Login for {user.first_name or user.username} saved.')
+        return redirect('dashboard_staff')
+    return page(request, 'form', 'staff', form=form, heading='Edit login' if pk else 'Add a staff login', submit='Save', back_label='Staff')
+
+
+@staff_only()
+def password(request):
+    form = PasswordChangeForm(request.user, request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        update_session_auth_hash(request, form.save())
+        messages.success(request, 'Your password was changed.')
+        return redirect('dashboard')
+    return page(request, 'form', 'more', form=form, heading='Change my password', submit='Change password', back_label='More')
+
+
+@staff_only()
+def more(request):
+    return page(request, 'more', 'more')
 
 
 def save_form(request, section, instance=None):
@@ -274,6 +491,9 @@ def edit(request, section, pk):
 @staff_only(action='delete')
 def delete(request, section, pk):
     item = get_object_or_404(SECTIONS[section]['model'], pk=pk)
+    if section == 'categories' and item.in_use():
+        messages.error(request, f'"{item}" still has photos or prices. Move or delete those first, or hide the category instead.')
+        return redirect('dashboard_categories')
     if request.method == 'POST':
         item.delete()
         messages.success(request, f"{SECTIONS[section]['one'].capitalize()} deleted.")
@@ -294,4 +514,24 @@ def toggle(request, section, pk):
     back = request.POST.get('next', '')
     if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         return redirect(back)
+    return redirect(f'dashboard_{section}')
+
+
+@require_POST
+@staff_only(action='change')
+def move(request, section, pk):
+    """Move a category or question one place up or down"""
+    if not SECTIONS[section].get('sortable'):
+        raise Http404
+    model = SECTIONS[section]['model']
+    rows = list(model.objects.all())
+    here = next((i for i, row in enumerate(rows) if row.pk == pk), None)
+    if here is None:
+        raise Http404
+    there = here - 1 if request.POST.get('to') == 'up' else here + 1
+    if 0 <= there < len(rows):
+        rows[here], rows[there] = rows[there], rows[here]
+        for i, row in enumerate(rows):
+            row.order = i
+        model.objects.bulk_update(rows, ['order'])
     return redirect(f'dashboard_{section}')

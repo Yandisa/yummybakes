@@ -10,7 +10,7 @@
   <ul class="list">
     {% for item in rows %}
     <li class="row">
-      <span class="row__main"><b>{{ item.name }}</b><span>{{ item.get_category_display }}</span></span>
+      <span class="row__main"><b>{{ item.name }}</b><span>{{ item.category_name }}</span></span>
       <b>R{{ item.price|floatformat:"-2" }}</b>
       <span class="links">
         {% if can.change %}<a href="{% url 'dashboard_edit' 'prices' item.pk %}" aria-label="Edit {{ item.name }}">Edit</a>{% endif %}

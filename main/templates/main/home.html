@@ -4,33 +4,39 @@
 {% block title %}Yummy Bakes – Handcrafted Cakes & Treats, Tsomo{% endblock %}
 
 {% block preload %}
+{% if not site.cover_photo %}
 <link rel="preload" as="image" type="image/webp" fetchpriority="high"
       imagesrcset="{% static 'images/hero-cake-640.webp' %} 640w, {% static 'images/hero-cake.webp' %} 1202w"
       imagesizes="(max-width: 900px) 440px, 640px">
+{% endif %}
 {% endblock %}
 
 {% block content %}
 
 <!-- COVER -->
-<section class="yb-cover">
+<section class="yb-cover{% if site.cover_photo %} yb-cover--photo{% endif %}">
+  {% if site.cover_photo %}
+  <img src="{{ site.cover_photo.url }}" alt="" class="yb-cover__photo" fetchpriority="high" decoding="async">
+  {% else %}
   <img
     src="{% static 'images/hero-cake.webp' %}"
     srcset="{% static 'images/hero-cake-640.webp' %} 640w, {% static 'images/hero-cake.webp' %} 1202w"
     sizes="(max-width: 900px) 440px, 640px"
     alt="Tiered traditional wedding cake with rondavels, clay pots and sunflowers, made by Yummy Bakes"
     class="yb-cover__cake" width="1202" height="1412" fetchpriority="high" decoding="async">
+  {% endif %}
   <div class="yb-cover__inner">
     <div class="yb-cover__copy">
-      <span class="yb-script">It&rsquo;s where the journey begins</span>
-      <h1 class="yb-cover__title">Baked for <em>moments</em> that matter</h1>
-      <p class="yb-cover__sub">Custom cakes, cupcakes and party treats, handcrafted with love in Tsomo for birthdays, weddings and every sweet occasion.</p>
+      <span class="yb-script">{{ site.tagline }}</span>
+      <h1 class="yb-cover__title">{{ site.headline_parts.0 }}{% if site.headline_parts.1 %}<em>{{ site.headline_parts.1 }}</em>{% endif %}{{ site.headline_parts.2 }}</h1>
+      <p class="yb-cover__sub">{{ site.intro }}</p>
       <div class="yb-cover__actions">
         <a href="{% url 'order' %}" class="yb-btn yb-btn--fill">Place an order</a>
         <a href="{% url 'menu' %}" class="yb-btn yb-btn--ghost">View menu</a>
       </div>
       <div class="yb-cover__facts">
-        <span><i class="fas fa-cake-candles" aria-hidden="true"></i>500+ cakes delivered</span>
-        <span><i class="fas fa-location-dot" aria-hidden="true"></i>Tsomo, Eastern Cape</span>
+        {% if site.fact %}<span><i class="fas fa-cake-candles" aria-hidden="true"></i>{{ site.fact }}</span>{% endif %}
+        <span><i class="fas fa-location-dot" aria-hidden="true"></i>{{ site.place }}</span>
       </div>
     </div>
   </div>

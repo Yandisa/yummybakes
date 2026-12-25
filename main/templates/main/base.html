@@ -100,7 +100,7 @@
       <div class="yb-footer__logo-wrap">
         <img src="{% static 'images/logo-full.webp' %}" alt="Yummy Bakes by Xola" class="yb-footer__logo" width="480" height="400" loading="lazy">
       </div>
-      <p class="yb-footer__tagline">Handcrafted with love in Tsomo, Eastern Cape, South Africa.</p>
+      <p class="yb-footer__tagline">{{ site.footer_text }}</p>
     </div>
 
     <div>
@@ -120,38 +120,44 @@
     <div>
       <span class="yb-footer__heading">Get in Touch</span>
       <div class="yb-footer__socials">
-        <a href="https://wa.me/27849523821" target="_blank" rel="noopener" class="yb-footer__social">
+        <a href="https://wa.me/{{ site.phone_digits }}" target="_blank" rel="noopener" class="yb-footer__social">
           <div class="yb-footer__social-icon"><i class="fab fa-whatsapp"></i></div>
-          <span>+27 84 952 3821</span>
+          <span>{{ site.phone }}</span>
         </a>
-        <a href="mailto:xolagaju8@gmail.com" class="yb-footer__social">
+        <a href="mailto:{{ site.email }}" class="yb-footer__social">
           <div class="yb-footer__social-icon"><i class="fas fa-envelope"></i></div>
-          <span>xolagaju8@gmail.com</span>
+          <span>{{ site.email }}</span>
         </a>
-        <a href="https://www.instagram.com/xola_gaju" target="_blank" rel="noopener" class="yb-footer__social">
+        {% if site.instagram %}
+        <a href="{{ site.instagram }}" target="_blank" rel="noopener" class="yb-footer__social">
           <div class="yb-footer__social-icon"><i class="fab fa-instagram"></i></div>
-          <span>@xola_gaju</span>
+          <span>{{ site.instagram_name }}</span>
         </a>
-        <a href="https://www.facebook.com/xolaabena.gaju" target="_blank" rel="noopener" class="yb-footer__social">
+        {% endif %}
+        {% if site.facebook %}
+        <a href="{{ site.facebook }}" target="_blank" rel="noopener" class="yb-footer__social">
           <div class="yb-footer__social-icon"><i class="fab fa-facebook-f"></i></div>
           <span>Facebook</span>
         </a>
-        <a href="https://www.tiktok.com/@xola_gaju" target="_blank" rel="noopener" class="yb-footer__social">
+        {% endif %}
+        {% if site.tiktok %}
+        <a href="{{ site.tiktok }}" target="_blank" rel="noopener" class="yb-footer__social">
           <div class="yb-footer__social-icon"><i class="fab fa-tiktok"></i></div>
           <span>TikTok</span>
         </a>
+        {% endif %}
       </div>
     </div>
 
   </div>
   <div class="yb-footer__bottom">
     <span class="yb-footer__copy">&copy; {{ current_year }} <span>Yummy Bakes</span>. All rights reserved.</span>
-    <span class="yb-footer__copy">Tsomo &middot; Eastern Cape &middot; South Africa{% if not user.is_authenticated %} &middot; <a href="{% url 'login' %}" rel="nofollow">Staff login</a>{% endif %}</span>
+    <span class="yb-footer__copy">{{ site.place }}{% if not user.is_authenticated %} &middot; <a href="{% url 'login' %}" rel="nofollow">Staff login</a>{% endif %}</span>
   </div>
 </footer>
 
 <!-- WHATSAPP FLOAT -->
-<a href="https://wa.me/27849523821?text=Hi%20Yummy%20Bakes!%20I'd%20like%20to%20ask%20about%20your%20treats."
+<a href="https://wa.me/{{ site.phone_digits }}?text=Hi%20Yummy%20Bakes!%20I'd%20like%20to%20ask%20about%20your%20treats."
    class="yb-wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
   <i class="fab fa-whatsapp"></i>
 </a>

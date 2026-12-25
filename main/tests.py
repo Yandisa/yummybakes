@@ -1,9 +1,11 @@
 import io
 import json
 import tempfile
+import time
 from datetime import date
 
 from django.contrib.auth.models import Permission, User
+from django.core import mail
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -11,7 +13,7 @@ from django.test import TestCase, override_settings
 from PIL import Image
 
 from .images import convert_existing
-from .models import GalleryImage, MenuItem, Order, SeasonalOffer, Testimonial
+from .models import FAQ, Category, GalleryImage, MenuItem, Order, SeasonalOffer, SiteContent, Testimonial
 
 SIMPLE_STATIC = override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
 
@@ -98,6 +100,7 @@ class DashboardTests(TestCase):
 
     def test_every_page_needs_a_staff_login(self):
         pages = ['', 'orders/', f'orders/{self.order.pk}/', 'photos/', 'photos/upload/', 'reviews/', 'offers/', 'prices/',
+                 'categories/', 'faqs/', 'website/', 'staff/', 'staff/new/', f'staff/{self.owner.pk}/', 'password/', 'more/',
                  'orders/add/', f'orders/{self.order.pk}/edit/', f'orders/{self.order.pk}/delete/']
         for p in pages:
             self.assertRedirects(self.client.get('/dashboard/' + p), f'/accounts/login/?next=/dashboard/{p}', msg_prefix=p)
@@ -121,7 +124,7 @@ class DashboardTests(TestCase):
         self.client.force_login(helper)
         self.assertNotContains(self.client.get('/dashboard/'), 'Thandi')
         self.assertEqual(self.client.get('/dashboard/photos/').status_code, 200)
-        for p in ('photos/upload/', 'orders/', f'orders/{self.order.pk}/edit/', 'reviews/'):
+        for p in ('photos/upload/', 'orders/', f'orders/{self.order.pk}/edit/', 'reviews/', 'website/', 'staff/', 'categories/'):
             self.assertEqual(self.client.get('/dashboard/' + p).status_code, 403, p)
 
     def test_login_opens_dashboard(self):
@@ -202,3 +205,103 @@ class DashboardTests(TestCase):
         self.client.post('/dashboard/prices/add/', {'name': 'Two tier', 'category': 'wedding', 'price': '1850', 'description': 'x', 'image': photo_file()})
         self.assertContains(self.client.get('/dashboard/prices/'), 'R1850')
         self.assertNotContains(self.client.get('/menu/'), '1850')
+
+    def test_categories_can_be_added_renamed_moved_hidden_and_deleted(self):
+        self.client.force_login(self.owner)
+        self.client.post('/dashboard/categories/add/', {'name': 'Graduation Cakes', 'is_visible': 'on'})
+        category = Category.objects.get(key='graduation-cakes')
+        self.client.post('/dashboard/photos/upload/', {'category': category.key, 'photos': [photo_file()]})
+        self.client.post(f'/dashboard/categories/{category.pk}/edit/', {'name': 'Graduation', 'is_visible': 'on'})
+        self.assertContains(self.client.get('/menu/graduation-cakes/'), '<h1>Graduation</h1>', html=True)
+        for _ in range(12):
+            self.client.post(f'/dashboard/categories/{category.pk}/move/', {'to': 'up'})
+        self.assertEqual(Category.objects.first(), category)
+        self.client.post(f'/dashboard/categories/{category.pk}/delete/')
+        self.assertTrue(Category.objects.filter(pk=category.pk).exists(), 'a category with photos must not be deleted')
+        self.client.post(f'/dashboard/categories/{category.pk}/toggle/', {'on': 0})
+        self.client.get('/dashboard/categories/')  # shows and clears the notices
+        self.assertNotContains(self.client.get('/menu/'), 'Graduation')
+        self.assertEqual(self.client.get('/menu/graduation-cakes/').status_code, 404)
+        self.assertNotContains(self.client.get('/gallery/'), 'data-lightbox="/media')
+        GalleryImage.objects.all().delete()
+        self.client.post(f'/dashboard/categories/{category.pk}/delete/')
+        self.assertFalse(Category.objects.filter(pk=category.pk).exists())
+
+    def test_faqs_are_escaped_and_editable(self):
+        self.client.force_login(self.owner)
+        self.client.post('/dashboard/faqs/add/', {'question': 'Eggless?', 'answer': '<script>x</script> Yes'})
+        response = self.client.get('/faq/')
+        self.assertContains(response, 'Eggless?')
+        self.assertNotContains(response, '<script>x')
+        self.assertEqual(FAQ.objects.last().question, 'Eggless?')
+
+    def website_data(self, **changes):
+        site = SiteContent.load()
+        data = {f.name: getattr(site, f.name) for f in SiteContent._meta.fields if f.name not in ('id', 'cover_photo', 'about_photo')}
+        return {**data, **changes}
+
+    def test_website_wording_photo_and_contacts(self):
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get('/'), 'Baked for <em>moments</em> that matter')
+        response = self.client.post('/dashboard/website/', self.website_data(
+            headline='Sweet days start here', highlight='Sweet', phone='073 111 2222', email='new@example.com', tiktok='', cover_photo=photo_file()))
+        self.assertRedirects(response, '/dashboard/website/')
+        self.client.logout()
+        page = self.client.get('/')
+        for text in ('<em>Sweet</em> days start here', 'https://wa.me/27731112222', 'new@example.com', 'yb-cover--photo', '/media/site/cake.webp'):
+            self.assertContains(page, text)
+        self.assertNotContains(page, 'tiktok')
+
+    def test_website_refuses_mistakes(self):
+        self.client.force_login(self.owner)
+        for changes in ({'highlight': 'banana'}, {'phone': '12'}, {'facebook': 'javascript:alert(1)'}):
+            self.assertContains(self.client.post('/dashboard/website/', self.website_data(**changes)), 'Nothing was saved yet')
+
+    def test_order_emails_go_to_the_address_on_the_dashboard(self):
+        SiteContent.objects.update_or_create(pk=1, defaults={'email': 'shop@example.com'})
+        self.client.post('/order/', {'name': 'A', 'phone': '1', 'item': 'x', 'date': '2030-01-01', 'email': 'c@example.com', 'form_rendered_at': str(time.time() - 60)})
+        self.assertEqual([m.to for m in mail.outbox], [['shop@example.com'], ['c@example.com']])
+        self.assertIn('wa.me/27849523821', mail.outbox[1].body)
+
+    def test_owner_can_add_a_helper_and_change_their_access(self):
+        self.client.force_login(self.owner)
+        data = {'first_name': 'Zintle', 'username': 'zintle', 'password': 'sugar-Rush-88', 'role': 'helper', 'sections': ['photos'], 'is_active': 'on'}
+        self.assertRedirects(self.client.post('/dashboard/staff/new/', data), '/dashboard/staff/')
+        helper = User.objects.get(username='zintle')
+        self.assertTrue(self.client.login(username='zintle', password='sugar-Rush-88'))
+        self.assertEqual(self.client.get('/dashboard/photos/upload/').status_code, 200)
+        for p in ('orders/', 'staff/', 'website/'):
+            self.assertEqual(self.client.get('/dashboard/' + p).status_code, 403, p)
+        self.assertEqual(self.client.post(f'/dashboard/staff/{helper.pk}/', {**data, 'role': 'owner'}).status_code, 403)
+        self.client.force_login(self.owner)
+        self.client.post(f'/dashboard/staff/{helper.pk}/', {**data, 'password': '', 'sections': ['orders']})
+        self.assertTrue(self.client.login(username='zintle', password='sugar-Rush-88'), 'an empty box must keep the password')
+        self.assertEqual(self.client.get('/dashboard/orders/').status_code, 200)
+        self.assertEqual(self.client.get('/dashboard/photos/').status_code, 403)
+        self.client.force_login(self.owner)
+        self.client.post(f'/dashboard/staff/{helper.pk}/', {**data, 'password': '', 'sections': ['orders'], 'is_active': ''})
+        self.assertFalse(self.client.login(username='zintle', password='sugar-Rush-88'))
+        self.client.force_login(self.owner)
+        form = self.client.get(f'/dashboard/staff/{helper.pk}/').context['form']
+        self.assertEqual(form.initial['sections'], ['orders'], 'blocking someone must not lose their ticks')
+
+    def test_owner_cannot_lock_themselves_out(self):
+        self.client.force_login(self.owner)
+        response = self.client.post(f'/dashboard/staff/{self.owner.pk}/', {'username': 'owner', 'role': 'helper', 'sections': ['photos'], 'is_active': 'on'})
+        self.assertContains(response, 'remove your own access')
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.is_superuser)
+        self.assertTrue(self.owner.check_password('pw'))
+
+    def test_change_own_password_keeps_you_logged_in(self):
+        self.client.force_login(self.owner)
+        self.client.post('/dashboard/password/', {'old_password': 'pw', 'new_password1': 'sugar-Rush-88', 'new_password2': 'sugar-Rush-88'})
+        self.assertEqual(self.client.get('/dashboard/').status_code, 200)
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.check_password('sugar-Rush-88'))
+
+    def test_django_admin_still_works(self):
+        self.client.force_login(self.owner)
+        GalleryImage.objects.create(title='x', category='kids', image=photo_file())
+        for p in ('galleryimage/', 'galleryimage/add/', 'menuitem/add/', 'category/', 'sitecontent/'):
+            self.assertEqual(self.client.get('/admin/main/' + p).status_code, 200, p)

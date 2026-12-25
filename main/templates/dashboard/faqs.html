@@ -1,0 +1,18 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>FAQs</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_add' 'faqs' %}">Add question</a>{% endif %}
+</div>
+{% for faq in rows %}
+<section class="card item">
+  {% if can.change %}{% include 'dashboard/_move.html' with pk=faq.pk name=faq.question first=forloop.first last=forloop.last %}{% endif %}
+  <div class="item__main"><h2>{{ faq.question }}</h2><p>{{ faq.answer|linebreaksbr }}</p></div>
+  <div class="actions">
+    {% if can.change %}<a class="btn btn--line" href="{% url 'dashboard_edit' 'faqs' faq.pk %}">Edit</a>{% endif %}
+    {% if can.delete %}<a class="btn btn--danger" href="{% url 'dashboard_delete' 'faqs' faq.pk %}">Delete</a>{% endif %}
+  </div>
+</section>
+{% empty %}<section class="card"><p class="empty">No questions yet.</p></section>
+{% endfor %}
+{% endblock %}

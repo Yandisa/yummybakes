@@ -1,0 +1,9 @@
+{% with type=field.field.widget.input_type %}
+<div class="field{% if type == 'checkbox' and not field.field.choices %} field--check{% endif %}">
+  <label{% if not field.field.choices or type == 'select' %} for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}{% if not field.field.required and type != 'checkbox' %} <span>(optional)</span>{% endif %}</label>
+  {{ field }}
+  {% if type == 'file' %}<div class="previews"></div>{% endif %}
+  {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+  {{ field.errors }}
+</div>
+{% endwith %}

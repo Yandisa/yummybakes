@@ -20,6 +20,7 @@
   <a href="{% url 'dashboard' %}"><img src="{% static 'images/logo-full.webp' %}" alt="Yummy Bakes dashboard" width="480" height="400"></a>
   <div class="top__links">
     <a href="{% url 'home' %}">View website</a>
+    <a href="{% url 'dashboard_password' %}" class="wide-only">Change password</a>
     <form method="POST" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
   </div>
 </header>
@@ -27,12 +28,13 @@
 <nav class="nav" aria-label="Dashboard">
   <a href="{% url 'dashboard' %}"{% if section == 'overview' %} aria-current="page"{% endif %}><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>
   {% for item in nav %}
-  <a href="{% url 'dashboard' %}{{ item.key }}/"{% if section == item.key %} aria-current="page"{% endif %}>
+  <a href="{% url 'dashboard' %}{{ item.key }}/"{% if item.extra %} class="extra"{% endif %}{% if section == item.key %} aria-current="page"{% endif %}>
     <i class="fas {{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>
     {% if item.key == 'orders' and new_order_count %}<b class="count" aria-label="{{ new_order_count }} new">{{ new_order_count }}</b>{% endif %}
     {% if item.key == 'reviews' and pending_review_count %}<b class="count" aria-label="{{ pending_review_count }} waiting">{{ pending_review_count }}</b>{% endif %}
   </a>
   {% endfor %}
+  <a href="{% url 'dashboard_more' %}" class="more"{% if section == 'more' %} aria-current="page"{% endif %}><i class="fas fa-bars" aria-hidden="true"></i><span>More</span></a>
 </nav>
 
 <main>

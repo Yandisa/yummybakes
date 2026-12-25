@@ -246,6 +246,10 @@ section { scroll-margin-top: var(--nav-h); }
 .yb-cover__facts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 2rem; font-size: 0.94rem; font-weight: 600; }
 .yb-cover__facts i { color: var(--ink-mid); margin-right: 8px; }
 
+/* Cover with the owner's own photo filling the whole space */
+.yb-cover__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.yb-cover--photo::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(251,229,221,0.97) 0, rgba(251,229,221,0.88) 38%, rgba(251,229,221,0) 68%); }
+
 /* Categories */
 .yb-section--cream + .yb-section--cream { padding-top: 0; }
 .yb-heading { text-align: center; margin-bottom: 2.75rem; }

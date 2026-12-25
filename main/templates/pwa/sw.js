@@ -1,5 +1,5 @@
 {% load static %}/* Yummy Bakes service worker. Bump VERSION to clear every visitor's saved copy. */
-const VERSION = 'v2';
+const VERSION = 'v3-{{ site.phone_digits }}';
 const SHELL = 'yb-shell-' + VERSION;
 const PAGES = 'yb-pages-' + VERSION;
 const PHOTOS = 'yb-photos-' + VERSION;

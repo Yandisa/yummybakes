@@ -1,0 +1,5 @@
+<form method="POST" action="{% url 'dashboard_move' section pk %}" class="move">
+  {% csrf_token %}
+  <button name="to" value="up" aria-label="Move {{ name }} up"{% if first %} disabled{% endif %}><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+  <button name="to" value="down" aria-label="Move {{ name }} down"{% if last %} disabled{% endif %}><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+</form>

@@ -1,0 +1,19 @@
+<script>
+  const editForm = document.getElementById('editForm');
+  editForm.querySelectorAll('input[type=file]').forEach(input => input.addEventListener('change', () => {
+    const previews = input.closest('.field').querySelector('.previews');
+    previews.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+    previews.replaceChildren(...[...input.files].map(file => {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.alt = file.name;
+      return img;
+    }));
+  }));
+  // Uploads can take a while on mobile data, so show progress and stop double taps
+  editForm.addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    setTimeout(() => { btn.disabled = true; btn.textContent = 'Saving, please wait…'; });
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>

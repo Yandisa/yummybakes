@@ -1,0 +1,27 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="head">
+  <h1>Categories</h1>
+  {% if can.add %}<a class="btn" href="{% url 'dashboard_add' 'categories' %}">Add category</a>{% endif %}
+</div>
+<p class="hint">The website shows them in this order. The homepage uses the first four that have photos.</p>
+{% for category in rows %}
+<section class="card item">
+  {% if can.change %}{% include 'dashboard/_move.html' with pk=category.pk name=category.name first=forloop.first last=forloop.last %}{% endif %}
+  <div class="item__main">
+    <h2>{{ category.name }}</h2>
+    <span class="tag{% if category.is_visible and category.photos %} tag--ok{% endif %}">{% if not category.is_visible %}Hidden{% elif category.photos %}On website{% else %}Needs a photo to show{% endif %}</span>
+    <a href="{% url 'dashboard_photos' %}?category={{ category.key }}">{{ category.photos }} photo{{ category.photos|pluralize }}</a>
+  </div>
+  <div class="actions">
+    {% if can.change %}
+      <a class="btn btn--line" href="{% url 'dashboard_edit' 'categories' category.pk %}">Edit</a>
+      {% if category.is_visible %}{% include 'dashboard/_toggle.html' with pk=category.pk on=0 label='Hide' style='btn--line' %}
+      {% else %}{% include 'dashboard/_toggle.html' with pk=category.pk on=1 label='Show' style='btn--line' %}{% endif %}
+    {% endif %}
+    {% if can.delete %}<a class="btn btn--danger" href="{% url 'dashboard_delete' 'categories' category.pk %}">Delete</a>{% endif %}
+  </div>
+</section>
+{% empty %}<section class="card"><p class="empty">No categories yet. Add one so you can upload photos.</p></section>
+{% endfor %}
+{% endblock %}

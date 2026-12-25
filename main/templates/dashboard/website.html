@@ -1,0 +1,17 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Website{% endblock %}
+{% block content %}
+<div class="head"><h1>Website wording and photos</h1><a class="btn btn--line" href="{% url 'home' %}" target="_blank" rel="noopener">View website</a></div>
+{% if form.errors %}<p class="msg msg--error" role="alert">Nothing was saved yet. Please fix the fields marked in red.</p>{% endif %}
+<form method="POST" enctype="multipart/form-data" class="form" id="editForm">
+  {% csrf_token %}
+  {% for title, fields in form.groups %}
+  <fieldset class="card">
+    <legend>{{ title }}</legend>
+    {% for field in fields %}{% include 'dashboard/_field.html' %}{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="savebar"><button class="btn" id="submitBtn">Save changes</button></div>
+</form>
+{% include 'dashboard/_form_script.html' %}
+{% endblock %}

@@ -1,6 +1,16 @@
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Testimonial, GalleryImage, MenuItem, Order, SeasonalOffer
+from .models import Category, FAQ, GalleryImage, MenuItem, Order, SeasonalOffer, SiteContent, Testimonial, category_choices
+
+
+class CategoryChoices:
+    """Shows the category as a list to pick from"""
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'category':
+            return forms.ChoiceField(choices=category_choices)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
 
 @admin.register(Testimonial)
 class TestimonialAdmin(admin.ModelAdmin):
@@ -13,7 +23,7 @@ class TestimonialAdmin(admin.ModelAdmin):
 
 
 @admin.register(GalleryImage)
-class GalleryImageAdmin(admin.ModelAdmin):
+class GalleryImageAdmin(CategoryChoices, admin.ModelAdmin):
     def thumbnail(self, obj):
         if obj.image:
             return format_html('<img src="{}" width="80" height="auto" />', obj.image.url)
@@ -29,7 +39,7 @@ class GalleryImageAdmin(admin.ModelAdmin):
 
 
 @admin.register(MenuItem)
-class MenuItemAdmin(admin.ModelAdmin):
+class MenuItemAdmin(CategoryChoices, admin.ModelAdmin):
     list_display = ('name', 'category', 'added_at')
     list_filter = ('category',)
     ordering = ('-added_at',)
@@ -67,3 +77,6 @@ class OrderAdmin(admin.ModelAdmin):
 class SeasonalOfferAdmin(admin.ModelAdmin):
     list_display = ('title', 'is_active', 'created_at')
     list_editable = ('is_active',)
+
+
+admin.site.register([Category, FAQ, SiteContent])

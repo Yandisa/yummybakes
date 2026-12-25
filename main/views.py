@@ -4,7 +4,7 @@ import logging
 import mimetypes
 import urllib.request
 from urllib.parse import quote
-from collections import defaultdict, OrderedDict
+from collections import defaultdict
 
 from django.conf import settings
 from django.contrib import messages
@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods
 from django.core.mail import EmailMessage, EmailMultiAlternatives, send_mail
 from django.template.loader import render_to_string
 
-from .models import Testimonial, GalleryImage, Order, SeasonalOffer
+from .models import Category, FAQ, GalleryImage, Order, SeasonalOffer, SiteContent, Testimonial
 from .forms import TestimonialForm, OrderForm, ContactForm
 from .spam_protection import is_rate_limited
 
@@ -26,30 +26,23 @@ logger = logging.getLogger(__name__)
 mimetypes.add_type('image/webp', '.webp')
 
 
-# Order in which categories appear on the homepage
-HOME_CATEGORIES = ['wedding', 'birthday', 'kids', 'custom', 'cupcakes', 'party_packs', 'muffins', 'scones', 'balloons', 'specials']
-
-
 def get_category_cards():
-    """One card per category that has a photo, using its newest photo"""
-    cards = OrderedDict()
-    for img in GalleryImage.objects.order_by('category', '-uploaded_at'):
-        if img.category in cards:
-            cards[img.category]['item_count'] += 1
-            continue
-        cards[img.category] = {
-            'key': img.category,
-            'label': img.get_category_display(),
-            'image_url': img.image.url,
-            'item_count': 1,
-        }
-    return list(cards.values())
+    """One card per visible category that has photos, in the order chosen on the dashboard"""
+    photos = defaultdict(list)
+    for img in GalleryImage.objects.order_by('-uploaded_at'):
+        photos[img.category].append(img)
+    cards = []
+    for category in Category.objects.filter(is_visible=True).select_related('cover'):
+        images = photos.get(category.key)
+        if images:
+            cover = category.cover if category.cover in images else images[0]
+            cards.append({'key': category.key, 'label': category.name, 'image_url': cover.image.url, 'item_count': len(images)})
+    return cards
 
 
 def home(request):
-    cards = {card['key']: card for card in get_category_cards()}
     return render(request, 'main/home.html', {
-        'category_cards': [cards[key] for key in HOME_CATEGORIES if key in cards][:4],
+        'category_cards': get_category_cards()[:4],
         'offer': SeasonalOffer.objects.filter(is_active=True).first(),
         'testimonials': Testimonial.objects.filter(is_approved=True).order_by('-created_at')[:3],
     })
@@ -81,37 +74,21 @@ def menu(request):
 
 def menu_category(request, category):
     """Show all gallery images in a specific category"""
-    valid_categories = dict(GalleryImage.CATEGORY_CHOICES)
-    if category not in valid_categories:
-        raise Http404("Category not found.")
-
-    gallery_images = GalleryImage.objects.filter(category=category).order_by('-uploaded_at')
-
+    category = get_object_or_404(Category, key=category, is_visible=True)
     return render(request, 'main/menu_category.html', {
-        'gallery_images': gallery_images,
-        'category_key': category,
-        'category_label': valid_categories[category],
+        'gallery_images': GalleryImage.objects.filter(category=category.key).order_by('-uploaded_at'),
+        'category_label': category.name,
     })
 
 
 def gallery(request):
-    images = GalleryImage.objects.all().order_by('-uploaded_at')
+    hidden = Category.objects.filter(is_visible=False).values('key')
+    images = GalleryImage.objects.exclude(category__in=hidden).order_by('-uploaded_at')
     return render(request, 'main/gallery.html', {'images': images})
 
 
 def faq(request):
-    faqs = [
-        (2, "How do I place a custom order?", "You can use our <a href='/order/'>Order</a> page or contact us directly via WhatsApp with your custom request."),
-        (3, "What payment methods do you accept?", "We currently accept EFT (Electronic Funds Transfer) and cash. Card payments will be available soon — stay tuned!"),
-        (4, "How far in advance should I place my order?", "For custom cakes, 3–5 days' notice is ideal. For cupcakes or cookies, 1–2 days is usually enough."),
-        (5, "How do I confirm my order?", "Once we receive your order details, we'll send a confirmation via WhatsApp or email. Orders are only confirmed after at least 50% payment (for EFT payments)."),
-        (6, "What flavors do you offer?", "We bake classics like vanilla, chocolate, red velvet, lemon, caramel, and carrot. Custom flavors can be arranged too!"),
-        (7, "Can I send a cake as a gift to someone else?", "Definitely! Just provide their name, address, and phone number, and we'll handle the sweet surprise."),
-        (8, "What happens if I need to cancel my order?", "You can cancel up to 24 hours before pickup or delivery. Custom orders may not be refundable once baking has started."),
-        (9, "Can I pick up my order instead of delivery?", "Absolutely! Pickup is available in Tsomo. We'll confirm the time and address once your order is placed."),
-        (10, "Do you make custom cakes or designs?", "Yes! We love bringing your ideas to life. Just share your theme or inspiration when placing your order."),
-    ]
-    return render(request, 'main/faq.html', {'faqs': faqs})
+    return render(request, 'main/faq.html', {'faqs': FAQ.objects.all()})
 
 
 @require_http_methods(["GET", "POST"])
@@ -173,7 +150,7 @@ def order(request):
                     subject=subject,
                     body="New order received (see HTML version)",
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    to=['xolagaju8@gmail.com'],
+                    to=[SiteContent.load().email],
                 )
                 admin_email.attach_alternative(html_body, "text/html")
 
@@ -188,7 +165,7 @@ def order(request):
             # Send customer confirmation
             if order_obj.email:
                 try:
-                    html_content = render_to_string('emails/order_confirmation.html', {'order': order_obj})
+                    html_content = render_to_string('emails/order_confirmation.html', {'order': order_obj, 'site': SiteContent.load()})
                     customer_email = EmailMessage(
                         subject="Your Yummy Bakes Order Confirmation",
                         body=html_content,
@@ -223,7 +200,7 @@ def thank_you(request, order_id):
         f"Notes: {order.notes or 'None'}"
     )
 
-    whatsapp_url = f"https://wa.me/27849523821?text={quote(message)}"
+    whatsapp_url = f"https://wa.me/{SiteContent.load().phone_digits}?text={quote(message)}"
 
     return render(request, 'main/thank_you.html', {
         'order': order,
@@ -283,7 +260,7 @@ def contact(request):
                 subject=f"New Contact Form Message from {name}",
                 message=full_message,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=['xolagaju8@gmail.com'],
+                recipient_list=[SiteContent.load().email],
                 fail_silently=False,
             )
 

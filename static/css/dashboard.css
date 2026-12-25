@@ -110,7 +110,33 @@ dd { font-weight: 600; margin-bottom: 14px; overflow-wrap: anywhere; }
 form.card > p { margin-bottom: 14px; }
 .pages { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 24px 0; }
 
+.nav { overflow-y: auto; }
+.nav .more { display: none; }
+.move { display: flex; flex-direction: column; }
+.move button { width: 44px; height: 36px; border: 0; border-radius: 6px; background: none; color: var(--brand); cursor: pointer; }
+.move button:hover:not(:disabled) { background: var(--pale); }
+.move button:disabled { opacity: 0.25; cursor: default; }
+.item__main .tag { margin-right: 8px; }
+.item__main h2 { margin-top: 0; }
+.row__icon { width: 26px; text-align: center; color: var(--brand); }
+fieldset { min-width: 0; }
+legend { float: left; width: 100%; margin-bottom: 18px; font: 700 1.3rem/1.2 'Lora', serif; }
+legend + * { clear: both; }
+.field div[id] label { font-weight: 400; margin: 0; padding: 7px 0; }
+.field ul, .field small ul { list-style: none; }
+.previews:empty { display: none; }
+.field div[id] input { margin-right: 10px; vertical-align: middle; }
+.field--check { flex-wrap: wrap; }
+.field--check small, .field--check .errorlist { order: 1; flex: 0 0 100%; margin-top: 0; }
+.field .previews { margin: 12px 0 0; }
+.savebar { position: sticky; bottom: 0; padding: 14px 0; background: var(--cream); border-top: 1px solid var(--line); }
+
 @media (max-width: 800px) {
+  .nav .extra, .wide-only { display: none; }
+  .nav .more { display: flex; }
+  .move { flex-direction: row; margin: -8px 0 -4px -12px; }
+  .savebar { bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .savebar .btn { width: 100%; }
   .top { height: 64px; padding: 0 16px; }
   .top img { height: 52px; }
   /* The menu becomes a bar along the bottom, within reach of a thumb */

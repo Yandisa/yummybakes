@@ -1,0 +1,16 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="head"><h1>Staff logins</h1><a class="btn" href="{% url 'dashboard_staff_new' %}">Add login</a></div>
+<p class="hint">Give each person their own login. To stop someone logging in, edit them and untick "Can log in".</p>
+{% for person in rows %}
+<section class="card item">
+  <div class="item__main">
+    <h2>{{ person.first_name|default:person.username }}{% if person == request.user %} (you){% endif %}</h2>
+    <span class="tag{% if person.is_active %} tag--ok{% endif %}">{% if not person.is_active %}Can't log in{% elif person.is_superuser %}Owner{% else %}Helper{% endif %}</span>
+    <small>Username: {{ person.username }}. Last login: {{ person.last_login|date:"j M Y"|default:"never" }}</small>
+  </div>
+  <div class="actions"><a class="btn btn--line" href="{% url 'dashboard_staff_edit' person.pk %}">Edit</a></div>
+</section>
+{% endfor %}
+{% endblock %}

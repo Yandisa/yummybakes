@@ -17,27 +17,31 @@
 
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fab fa-whatsapp"></i></div>
-      <div><strong>WhatsApp</strong><a href="https://wa.me/27849523821" target="_blank">+27 84 952 3821</a></div>
+      <div><strong>WhatsApp</strong><a href="https://wa.me/{{ site.phone_digits }}" target="_blank">{{ site.phone }}</a></div>
     </div>
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fas fa-phone"></i></div>
-      <div><strong>Phone</strong><a href="tel:+27849523821">+27 84 952 3821</a></div>
+      <div><strong>Phone</strong><a href="tel:+{{ site.phone_digits }}">{{ site.phone }}</a></div>
     </div>
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fas fa-envelope"></i></div>
-      <div><strong>Email</strong><a href="mailto:xolagaju8@gmail.com">xolagaju8@gmail.com</a></div>
+      <div><strong>Email</strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></div>
     </div>
+    {% if site.instagram %}
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fab fa-instagram"></i></div>
-      <div><strong>Instagram</strong><a href="https://www.instagram.com/xola_gaju" target="_blank">@xola_gaju</a></div>
+      <div><strong>Instagram</strong><a href="{{ site.instagram }}" target="_blank">{{ site.instagram_name }}</a></div>
     </div>
+    {% endif %}
+    {% if site.facebook %}
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fab fa-facebook-f"></i></div>
-      <div><strong>Facebook</strong><a href="https://www.facebook.com/xolaabena.gaju" target="_blank">Yummy Bakes</a></div>
+      <div><strong>Facebook</strong><a href="{{ site.facebook }}" target="_blank">Yummy Bakes</a></div>
     </div>
+    {% endif %}
     <div class="yb-contact-item">
       <div class="yb-contact-item__icon"><i class="fas fa-map-marker-alt"></i></div>
-      <div><strong>Location</strong><span>Tsomo, Eastern Cape, South Africa</span></div>
+      <div><strong>Location</strong><span>{{ site.place }}</span></div>
     </div>
 
     <div class="yb-map">

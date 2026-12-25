@@ -12,8 +12,8 @@
   <div class="yb-faq">
     {% for faq in faqs %}
     <div class="yb-faq-item reveal">
-      <button type="button" class="yb-faq-item__q" aria-expanded="false" aria-controls="faq-{{ faq.0 }}">{{ faq.1 }}</button>
-      <div class="yb-faq-item__a" id="faq-{{ faq.0 }}">{{ faq.2|safe }}</div>
+      <button type="button" class="yb-faq-item__q" aria-expanded="false" aria-controls="faq-{{ faq.pk }}">{{ faq.question }}</button>
+      <div class="yb-faq-item__a" id="faq-{{ faq.pk }}">{{ faq.answer|urlize|linebreaksbr }}</div>
     </div>
     {% endfor %}
   </div>

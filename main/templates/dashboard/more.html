@@ -1,0 +1,11 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}More{% endblock %}
+{% block content %}
+<div class="head"><h1>More</h1></div>
+<section class="card">
+  <ul class="list">
+    {% for item in nav %}{% if item.extra %}<li><a class="row" href="{% url 'dashboard' %}{{ item.key }}/"><i class="fas {{ item.icon }} row__icon" aria-hidden="true"></i><b>{{ item.label }}</b></a></li>{% endif %}{% endfor %}
+    <li><a class="row" href="{% url 'dashboard_password' %}"><i class="fas fa-key row__icon" aria-hidden="true"></i><b>Change my password</b></a></li>
+  </ul>
+</section>
+{% endblock %}
